@@ -1565,3 +1565,147 @@ thead .site-column {
   color: var(--ink);
   font-weight: 800;
 }
+
+/* ---------------------------------------------------------------------------
+   SEO / conversion additions (2026-12)
+   --------------------------------------------------------------------------- */
+
+/* External-link marker for table rows. Was an inline SVG per row (1,100 copies);
+   drawing it in CSS cuts roughly 140 KB from index.html and ~2,200 DOM nodes. */
+.site-arrow {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-top: 1.8px solid var(--blue);
+  border-right: 1.8px solid var(--blue);
+  opacity: 0.85;
+}
+
+.site-link:hover .site-arrow,
+.site-link:focus-visible .site-arrow {
+  opacity: 1;
+}
+
+.hero-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-family: "DM Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.ghost-action {
+  display: inline-flex;
+  min-height: 48px;
+  gap: 20px;
+  align-items: center;
+  border: 1px solid var(--ink);
+  padding: 11px 18px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.ghost-action:hover {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  box-shadow: 5px 5px 0 var(--blue);
+}
+
+.cost-section,
+.funnel-section {
+  padding-bottom: 90px;
+}
+
+.funnel-card {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;
+  gap: clamp(28px, 4vw, 64px);
+  align-items: center;
+  border: 1px solid var(--ink);
+  padding: clamp(28px, 4vw, 52px);
+  background: var(--paper-raised);
+  box-shadow: 12px 12px 0 var(--blue);
+}
+
+.funnel-card h2 {
+  margin: 10px 0 16px;
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+
+.funnel-card__copy > p:not(.section-index) {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.funnel-list {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.funnel-card__action {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.funnel-card__action p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.funnel-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28px;
+  border: 1px solid var(--ink);
+  padding: 22px 24px;
+  background: var(--paper-blue);
+}
+
+.funnel-cta h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.funnel-cta p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.vendor-intro--detail {
+  margin-top: 18px;
+}
+
+/* Skip layout and paint for table rows that are far off-screen. */
+tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
+}
+
+@media (max-width: 960px) {
+  .funnel-card {
+    grid-template-columns: 1fr;
+    box-shadow: 8px 8px 0 var(--blue);
+  }
+}

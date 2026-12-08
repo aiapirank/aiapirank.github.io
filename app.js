@@ -187,7 +187,7 @@ function renderSite(site) {
           <span class="site-copy">
             <span class="site-name">
               ${escapeHtml(site.name)}
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 6 10M11 9v4H3V5h4"></path></svg>
+              <span class="site-arrow" aria-hidden="true"></span>
             </span>${renderEstablishedDate(site)}
           </span>
         </a>
@@ -290,6 +290,9 @@ function populateVendorFilter() {
     "beforeend",
     vendors.map((vendor) => `<option value="${escapeHtml(vendor)}">${escapeHtml(vendor)}</option>`).join(""),
   );
+  // Lazy loading rebuilds this list after the first interaction, so restore the
+  // selection the visitor already made instead of snapping back to "全部厂商".
+  elements.vendorFilter.value = state.vendor;
 }
 
 function formatUpdatedAt(data) {
@@ -304,6 +307,14 @@ function formatUpdatedAt(data) {
     month: "2-digit",
     day: "2-digit",
   }).format(date);
+}
+
+let dataPromise = null;
+
+function ensureData() {
+  if (state.sites.length) return Promise.resolve();
+  if (!dataPromise) dataPromise = loadData();
+  return dataPromise;
 }
 
 async function loadData() {
@@ -323,7 +334,12 @@ async function loadData() {
     renderSummary();
     populateVendorFilter();
     elements.updatedAt.textContent = formatUpdatedAt(data);
-    renderTable();
+
+    // The full table is already rendered in index.html (it has to be there for
+    // crawlers and for users without JS). Rebuilding 1,095 rows into ~2 MB of
+    // innerHTML costs seconds on mobile, so only re-render once a filter is used.
+    elements.resultSummary.textContent = `显示 ${numberFormatter.format(state.sites.length)} / ${numberFormatter.format(state.sites.length)} 个站点`;
+    setView(state.sites.length ? "ready" : "empty");
   } catch (error) {
     console.error(error);
     elements.loadingState.hidden = true;
@@ -346,27 +362,38 @@ function resetFilters() {
   renderTable();
 }
 
-elements.searchInput.addEventListener("input", (event) => {
+elements.searchInput.addEventListener("input", async (event) => {
   state.query = event.target.value;
+  await ensureData();
   renderTable();
 });
 
-elements.vendorFilter.addEventListener("change", (event) => {
+elements.vendorFilter.addEventListener("change", async (event) => {
   state.vendor = event.target.value;
+  await ensureData();
   renderTable();
 });
 
-elements.serviceFilter.addEventListener("change", (event) => {
+elements.serviceFilter.addEventListener("change", async (event) => {
   state.service = event.target.value;
+  await ensureData();
   renderTable();
 });
 
-elements.sortSelect.addEventListener("change", (event) => {
+elements.sortSelect.addEventListener("change", async (event) => {
   state.sortBy = event.target.value;
+  await ensureData();
   renderTable();
 });
 
-elements.resetButton.addEventListener("click", resetFilters);
-elements.retryButton.addEventListener("click", loadData);
+elements.resetButton.addEventListener("click", async () => {
+  await ensureData();
+  resetFilters();
+});
+elements.retryButton.addEventListener("click", () => {
+  dataPromise = null;
+  loadData();
+});
 
-loadData();
+// data.json (≈0.9 MB) is only needed once a visitor filters, so it is fetched
+// lazily. The first paint uses the pre-rendered table in the HTML.

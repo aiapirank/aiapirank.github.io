@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/generate-static-page.mjs",
-    "sync": "node scripts/generate-static-page.mjs --sync"
+    "sync": "node scripts/generate-static-page.mjs --sync",
+    "indexnow": "node scripts/submit-indexnow.mjs"
   }
 }

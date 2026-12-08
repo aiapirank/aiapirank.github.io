@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -43,12 +43,34 @@ const VENDOR_PAGES = [
   {
     key: "OpenAI",
     slug: "openai-gpt",
-    label: "OpenAI GPT",
-    keyword: "OpenAI API 中转站",
+    label: "GPT / ChatGPT",
+    keyword: "GPT 中转站",
+    titleKeyword: "GPT中转站",
+    titleMiddle: "ChatGPT/OpenAI",
     intro: "OpenAI 接口是中转站覆盖最广的一类，几乎所有站点都以 OpenAI 兼容格式作为统一入口，很多第三方工具也默认走这个协议。"
       + "覆盖广意味着可选项多，但也意味着质量参差：同样标称支持 GPT，实际可能是官方通道、企业渠道或再次转售的二手额度，"
       + "响应质量和限流策略差别很大。建议用相同 prompt 在几家之间横向对比后再决定。",
     tip: "OpenAI 兼容格式已成为事实标准，选支持该格式的站点可以最大限度降低后续更换服务商的迁移成本。",
+    sections: [
+      {
+        heading: "GPT 中转站和 ChatGPT 中转站是同一类服务吗？",
+        paragraphs: [
+          "搜索「GPT中转站」和「ChatGPT中转站」找的通常是同一样东西：能用国内支付方式调用 OpenAI 模型的第三方接口。"
+            + "区别只在于用途——GPT 一般指模型本身（gpt 系列，通过 API 调用），ChatGPT 指官方对话产品；"
+            + "中转站能提供的是兼容 OpenAI 协议的 API 通道，不能替代 ChatGPT 网页版账号本身。",
+          "所以判断一个站点靠不靠谱，别看它写的是「GPT」还是「ChatGPT」，而要看三件事："
+            + "模型列表里有没有明确写出具体的 gpt 型号（而不是只写「GPT-4 级别」）、是否支持流式输出和工具调用、"
+            + "以及同价位下的实际响应质量。把同一个 prompt 发给两三家对比是最省事的验证办法。",
+        ],
+      },
+    ],
+    extraFaq: [
+      {
+        question: "GPT中转站和 ChatGPT 中转站有什么区别？",
+        answer: "两者通常指向同一类服务：以 OpenAI 兼容格式提供 gpt 系列模型 API 的第三方接口。GPT 指模型，ChatGPT 指官方对话产品；"
+          + "中转站提供的是 API 通道，不能替代 ChatGPT 网页账号。挑选时应核对站点是否明确列出具体模型型号、是否支持流式输出与工具调用。",
+      },
+    ],
   },
   {
     key: "Google",
@@ -59,6 +81,34 @@ const VENDOR_PAGES = [
       + "部分站点在长请求下会出现截断或超时。如果你的场景涉及长文档或图像输入，务必用接近真实负载的请求实测，"
       + "而不是只用简短对话验证连通性。",
     tip: "Gemini 的多模态请求体积较大，测试时建议直接用实际会用到的图片尺寸和文档长度，短请求测不出问题。",
+    sections: [
+      {
+        heading: "Gemini API 怎么获取？官方接口和中转站怎么选",
+        paragraphs: [
+          "Gemini API 的官方获取方式是 Google AI Studio（面向个人与原型开发，可直接生成 API Key）和 Google Cloud Vertex AI"
+            + "（面向企业，带配额、权限和结算体系）。官方接口按 token 计费，通常需要可访问 Google 服务的网络环境和支持境外扣款的支付方式，"
+            + "这两点决定了国内开发者大量转向中转站。",
+          "如果你有稳定的网络与外币支付条件、并且数据敏感，优先用官方接口；如果只是想把 Gemini 接进现有工具、"
+            + "或者需要用一个 Key 同时调用 Gemini 和其他厂商模型，中转站更省事，代价是请求要经过第三方。"
+            + "另外要注意区分「支持 Gemini 模型」和「支持 Gemini 原生多模态协议」——部分站点只做了 OpenAI 兼容格式的文本转发，"
+            + "图片、长文档和工具调用能力会打折。",
+        ],
+      },
+    ],
+    extraFaq: [
+      {
+        question: "Gemini API 官方怎么开通？为什么很多人用中转站？",
+        answer: "官方渠道是 Google AI Studio（个人/原型，直接生成 API Key）和 Google Cloud Vertex AI（企业，带配额与结算体系）。"
+          + "官方接口通常需要可访问 Google 服务的网络环境和支持境外扣款的支付方式，国内使用门槛较高，因此不少开发者改用支持国内支付的中转站。"
+          + "中转站的请求会经过第三方，敏感数据建议走官方。",
+      },
+      {
+        question: "中转站的 Gemini 和官方 Gemini 有区别吗？",
+        answer: "底层模型通常相同，差别在转发实现与配额：部分站点只做 OpenAI 兼容格式的文本转发，"
+          + "对图片、长上下文和工具调用的支持不完整；高峰期限流策略也由站点自己决定。"
+          + "涉及多模态或超长文档时，务必用接近真实负载的请求实测。",
+      },
+    ],
   },
   {
     key: "DeepSeek",
@@ -69,6 +119,31 @@ const VENDOR_PAGES = [
       + "而是想用一个 Key 同时调用 DeepSeek 和其他厂商模型，或是官方接口在高峰期限流时需要备用通道。"
       + "如果你只用 DeepSeek 单一模型，直接使用官方 API 往往更划算也更稳定。",
     tip: "只用 DeepSeek 的话官方 API 通常是更好的选择；中转站的价值主要在多模型统一接入。",
+    sections: [
+      {
+        heading: "DeepSeek API 开放平台怎么充值？和中转站差在哪",
+        paragraphs: [
+          "DeepSeek 的官方入口是开放平台 platform.deepseek.com：用国内手机号即可注册，充值支持国内常见支付方式，"
+            + "企业可以申请发票，不需要海外信用卡，也不需要额外网络条件。也就是说，如果你只用 DeepSeek 一家模型，"
+            + "直接去官方开放平台创建 API Key 是最省事、最便宜、也最稳的路径——这一点和其他厂商很不相同。",
+          "真正需要中转站的场景是另外几种：想用一个 Key 同时调用 DeepSeek、Claude、GPT、Gemini 等多家模型；"
+            + "现有工具只支持配置一个 OpenAI 兼容的 Base URL；或者官方接口在高峰期需要一条备用通道。"
+            + "如果你是在搜「DeepSeek API 购买」，先确认自己属于哪种情况，再决定要不要走中转。",
+        ],
+      },
+    ],
+    extraFaq: [
+      {
+        question: "DeepSeek API 开放平台怎么注册和充值？",
+        answer: "官方开放平台 platform.deepseek.com 支持国内手机号注册，充值使用国内常见支付方式，企业用户可申请发票，"
+          + "不需要海外信用卡。只用 DeepSeek 单一模型时，直接使用官方 API 通常比中转站更便宜也更稳定。",
+      },
+      {
+        question: "只用 DeepSeek，还有必要用中转站吗？",
+        answer: "一般没有必要。中转站的价值在于多模型统一接入、单一 Key 管理，以及在官方接口限流时提供备用通道。"
+          + "如果你只用 DeepSeek 一家、且官方接口可用，直接使用官方 API 是更优选择。",
+      },
+    ],
   },
   {
     key: "智谱",
@@ -101,16 +176,6 @@ const VENDOR_PAGES = [
     tip: "Grok 通道的可选站点较少，建议选综合型站点以便在通道异常时快速切换到其他模型。",
   },
   {
-    key: "SpaceXAI",
-    slug: "spacexai",
-    label: "SpaceXAI",
-    keyword: "SpaceXAI 中转站",
-    intro: "SpaceXAI 在榜单中的覆盖数量中等，接入的站点以综合型服务为主，通常同时提供多家厂商的通道。"
-      + "由于公开的第三方使用反馈相对较少，建议把用户评分和评价条数作为重要参考，"
-      + "并在正式接入前用小额充值验证实际可用性。",
-    tip: "该厂商的公开评测数据较少，建议以小额充值实测为主，不要仅依据榜单指标决策。",
-  },
-  {
     key: "MiniMax",
     slug: "minimax",
     label: "MiniMax",
@@ -131,7 +196,7 @@ const VENDOR_PAGES = [
     tip: "已在阿里云体系内的业务，官方接口在合规与稳定性上通常优于中转；中转适合跨厂商统一调用。",
   },
   {
-    key: "Xiaomi",
+    key: "小米",
     slug: "xiaomi",
     label: "小米 MiMo",
     keyword: "小米 AI API 中转站",
@@ -335,7 +400,7 @@ function renderSite(site) {
                     <a class="site-link" href="${escapeHtml(url)}" target="_blank" rel="nofollow noopener" referrerpolicy="strict-origin-when-cross-origin">
                       <span class="site-avatar">${escapeHtml(initial)}</span>
                       <span class="site-copy">
-                        <span class="site-name">${escapeHtml(site.name)}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 6 10M11 9v4H3V5h4"></path></svg></span>${renderEstablishedDate(site)}
+                        <span class="site-name">${escapeHtml(site.name)}<span class="site-arrow" aria-hidden="true"></span></span>${renderEstablishedDate(site)}
                       </span>
                     </a>
                   </th>
@@ -352,7 +417,7 @@ function renderSite(site) {
                 </tr>`;
 }
 
-function renderSeoSummary(sites, updatedDate) {
+function renderSeoSummary(sites, updatedDate, vendorCounts = new Map()) {
   const topThree = sites.slice(0, 3);
   const rest = sites.slice(3, 15).map((site) => escapeHtml(site.name)).join("、");
   const monthText = /^\d{4}-\d{2}/.test(updatedDate || "")
@@ -362,11 +427,17 @@ function renderSeoSummary(sites, updatedDate) {
     const url = escapeHtml(safeUrl(site.url));
     return `<a href="${url}" rel="nofollow noopener" referrerpolicy="strict-origin-when-cross-origin">${escapeHtml(site.name)}</a> 排名第 ${site.rank}，在线率 ${formatPercent(site.uptime)}、平均延迟 ${formatLatency(site.latencyMs)}，覆盖 ${site.modelCount} 个模型`;
   }).join("；");
+  const vendorLinks = VENDOR_PAGES
+    .filter((vendor) => (vendorCounts.get(vendor.key) || 0) >= 5)
+    .slice(0, 6)
+    .map((vendor) => `<a href="./vendor/${vendor.slug}/">${escapeHtml(vendor.keyword)}</a>（${vendorCounts.get(vendor.key)} 家）`)
+    .join("、");
 
   return `        <div class="seo-ranking-summary">
-          <h3>${monthText} AI 中转站榜单摘要</h3>
-          <p>当前榜单共评测 ${sites.length} 家 AI API 中转站。${details}。</p>
+          <h3>${monthText} AI 中转站推荐排行榜摘要</h3>
+          <p>当前榜单共评测 ${sites.length} 家 AI API 中转站，每日更新两次。${details}。</p>
           <p>榜单前十五名还包括${rest}，覆盖 Claude Code、OpenAI GPT、Grok、Gemini、GLM、Kimi、DeepSeek 等主流模型及开发工具。</p>
+          <p>按厂商筛选：${vendorLinks}。每个站点的实时在线率曲线、价格倍率与评价原文，可以在 <a href="https://www.hvoyai.com/?utm_source=aiapirank&amp;utm_medium=referral&amp;utm_campaign=summary" target="_blank" rel="noopener">禾维 AI 的站点档案</a> 里查看。</p>
         </div>`;
 }
 
@@ -415,6 +486,26 @@ function buildFaq(coverage, updatedDate) {
       question: "排名靠前就一定更好吗？",
       answer: "不一定。排名是多项指标的综合结果，但你的实际需求可能只关心其中一项。比如你只用 Claude Code，那么一个模型覆盖少但 Anthropic 通道稳定的站点可能比综合排名更高的站点更适合。建议用筛选和排序功能，按自己关心的维度重新排列，而不是直接取榜首。",
     },
+    {
+      question: "中转站会跑路吗？一次充多少钱比较合适？",
+      answer: "中转站属于第三方服务，停运、调价、更换上游都是现实存在的风险，历史上也出现过突然关停的情况。可控的做法是：按用量小额充值，不囤大额余额和长期套餐；优先选创建时间较长、在线率稳定、明确支持退款的站点；重要调用同时准备两家备用；把关键配置和 Key 单独记录，避免被单一平台绑定。榜单里的创建时间和退款政策两列就是用来做这个初筛的。",
+    },
+    {
+      question: "AI 中转站的价格和官方 API 差多少？",
+      answer: "中转站通常按「官方价格 × 倍率」计费，不同站点倍率差异明显，还会有充值档位、缓存计价、失败请求是否计费、模型映射等区别，所以只看宣传的倍率数字不足以判断真实成本。建议用同一段固定请求分别在两家跑一次，对比账单里的输入、输出和缓存 token 明细，再看有没有最低充值门槛。低价往往对应号池或降级，稳定性风险更高。",
+    },
+    {
+      question: "Gemini API 国内怎么用？一定要走中转站吗？",
+      answer: "Gemini API 的官方入口是 Google AI Studio 和 Google Cloud Vertex AI，官方接口需要可访问 Google 服务的网络环境和支持境外扣款的支付方式。有这两项条件、且数据敏感时，直接用官方更稳妥；没有的话，支持国内支付的中转站是常见替代方案，但请求会经过第三方，图片和超长文档这类大请求要先用真实负载实测。",
+    },
+    {
+      question: "DeepSeek API 用官方开放平台还是中转站？",
+      answer: "只用 DeepSeek 一家模型时，建议直接用官方开放平台 platform.deepseek.com：国内手机号可注册、支持国内支付、企业可开票，不需要中转层。中转站更适合「一个 Key 调用多家模型」或需要备用通道的场景。如果你的目标是多模型统一接入，可以看榜单里的 DeepSeek 分类页。",
+    },
+    {
+      question: "Claude Code 用哪个中转站比较稳？",
+      answer: "Claude Code 长会话消耗大、对中断敏感，选站应优先看在线率而不是延迟排名，并确认站点支持 Anthropic 的流式响应和工具调用——只转发对话接口的站点无法支撑 Claude Code。榜单的 Claude Code 分类页按综合表现列出了全部支持站点，可以先按在线率和退款政策筛一遍，再小额实测。",
+    },
   ];
 }
 
@@ -426,13 +517,13 @@ function renderContentSection(coverage, faq, updatedDate, vendorCounts) {
             </details>`).join("\n");
   const vendorLinks = VENDOR_PAGES
     .filter((vendor) => (vendorCounts.get(vendor.key) || 0) >= 5)
-    .map((vendor) => `            <a href="./vendor/${vendor.slug}/">${escapeHtml(vendor.label)} <span>${vendorCounts.get(vendor.key)}</span></a>`)
+    .map((vendor) => `            <a href="./vendor/${vendor.slug}/">${escapeHtml(vendor.keyword)} <span>${vendorCounts.get(vendor.key)}</span></a>`)
     .join("\n");
 
   return `      <section class="guide-section shell" aria-labelledby="guide-title">
         <div class="section-heading">
           <div>
-            <p class="section-index">03 / 使用说明</p>
+            <p class="section-index">04 / 使用说明</p>
             <h2 id="guide-title">怎样读这份榜单</h2>
           </div>
         </div>
@@ -466,7 +557,7 @@ ${faqItems}
           </div>
         </div>
 
-        <div class="vendor-links">
+        <div class="vendor-links" id="vendors">
           <h3>按模型厂商查看中转站</h3>
           <p>只关心某一家模型？下面的分类页只列出支持该厂商的中转站，指标同步自总榜。</p>
           <div class="vendor-link-list">
@@ -533,10 +624,11 @@ function renderVendorPage(vendor, matches, updatedDate, totalSites) {
   const canonical = `${siteOrigin}/vendor/${vendor.slug}/`;
   const dateText = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "";
   const displayDate = dateText ? dateText.replaceAll("-", ".") : "最近一次同步";
-  const title = `${vendor.keyword}推荐排行榜 2026 - ${stats.count}家实测对比`;
-  const description = `2026 年支持 ${vendor.label} 的 AI API 中转站排行榜，收录 ${stats.count} 家可用中转站，`
-    + `平均在线率 ${formatPercent(stats.averageUptime)}、中位延迟 ${formatLatency(stats.medianLatency)}。`
-    + `${vendor.tip}数据更新于 ${displayDate}，不接受赞助投放。`;
+  const titleKeyword = vendor.titleKeyword || vendor.keyword;
+  const title = `${titleKeyword}推荐排行榜2026｜${stats.count}家${vendor.titleMiddle ? `${vendor.titleMiddle}` : ""}实测对比`;
+  const description = `${stats.count}家支持${vendor.label}的AI中转站实测排名（${displayDate}更新）：`
+    + `平均在线率${formatPercent(stats.averageUptime)}、中位延迟${formatLatency(stats.medianLatency)}，`
+    + `${stats.highUptime}家在线率达99.5%以上，含退款、发票与支付方式对比。无赞助，不卖排名。`;
   const top = matches.slice(0, 3);
   const topText = top.map((site) => `${site.name}（在线率 ${formatPercent(site.uptime)}、延迟 ${formatLatency(site.latencyMs)}）`).join("、");
   const companionText = stats.topCompanions.length
@@ -560,6 +652,7 @@ function renderVendorPage(vendor, matches, updatedDate, totalSites) {
       answer: `${vendor.tip} 此外建议确认服务政策：这 ${stats.count} 家中有 ${stats.refundYes} 家明确支持退款、${stats.invoiceYes} 家支持开发票，`
         + `企业采购需要重点核对。中转站的请求会经过第三方系统，涉及敏感数据的场景建议直接使用官方 API。`,
     },
+    ...(vendor.extraFaq || []),
   ];
 
   const structuredData = {
@@ -614,8 +707,12 @@ function renderVendorPage(vendor, matches, updatedDate, totalSites) {
   const jsonLd = JSON.stringify(structuredData, null, 2).replaceAll("<", "\\u003c");
   const otherVendorLinks = VENDOR_PAGES
     .filter((item) => item.slug !== vendor.slug)
-    .map((item) => `<a href="../${item.slug}/">${escapeHtml(item.label)}</a>`)
+    .map((item) => `<a href="../${item.slug}/">${escapeHtml(item.keyword)}</a>`)
     .join("\n            ");
+  const vendorSections = (vendor.sections || []).map((section) => `        <div class="vendor-intro vendor-intro--detail">
+          <h3>${escapeHtml(section.heading)}</h3>
+${section.paragraphs.map((paragraph) => `          <p>${escapeHtml(paragraph)}</p>`).join("\n")}
+        </div>`).join("\n\n");
 
   return `<!doctype html>
 <html lang="zh-CN">
@@ -702,6 +799,8 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
           <p class="vendor-tip"><strong>提示</strong>${escapeHtml(vendor.tip)}</p>
         </div>
 
+${vendorSections}
+
         <div class="table-shell">
           <div class="table-scroll">
             <table>
@@ -724,6 +823,16 @@ ${matches.map((site, index) => renderVendorRow(site, index + 1)).join("\n")}
         </div>
 
         <p class="data-note">排名沿用总榜的综合顺序，仅筛选出支持 ${escapeHtml(vendor.label)} 的站点。在线率与延迟为第三方探测采样，接入前请自行小额测试。</p>
+
+        <div class="funnel-cta">
+          <div class="funnel-cta__copy">
+            <h3>想先看某家的完整档案？</h3>
+            <p>每个站点在禾维 AI 都有独立档案：实时在线率曲线、价格与倍率、用户评价原文、退款与发票说明。</p>
+          </div>
+          <a class="primary-action" href="https://www.hvoyai.com/?utm_source=aiapirank&amp;utm_medium=referral&amp;utm_campaign=vendor_${escapeHtml(vendor.slug)}" target="_blank" rel="noopener">
+            打开禾维 AI 中转站库 <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </section>
 
       <section class="guide-section shell" aria-labelledby="faq-title">
@@ -796,6 +905,17 @@ async function generateVendorPages(sites, updatedDate) {
     generated.push({ slug: vendor.slug, count: matches.length });
   }
 
+  // Remove pages that no longer qualify (e.g. a vendor dropped below the 5-site
+  // threshold). Leaving them behind creates stale, orphaned URLs that still get
+  // crawled and compete with the pages we actually maintain.
+  const generatedSlugs = new Set(generated.map((page) => page.slug));
+  const existing = await readdir(vendorDirectory, { withFileTypes: true });
+  for (const entry of existing) {
+    if (!entry.isDirectory() || generatedSlugs.has(entry.name)) continue;
+    await rm(path.join(vendorDirectory, entry.name), { recursive: true, force: true });
+    process.stdout.write(`清理过期厂商页：${entry.name}\n`);
+  }
+
   return generated;
 }
 
@@ -828,15 +948,32 @@ function buildStructuredData(data, sites, faq) {
         "@type": "WebSite",
         "@id": "https://aiapirank.github.io/#website",
         url: "https://aiapirank.github.io/",
-        name: "2026AI中转站评测推荐",
+        name: "AI中转站推荐排行榜2026",
+        alternateName: "AI API Rank",
         description: "2026 AI 中转站真实体验与无赞助排行榜，对比 Claude Code、GPT、Grok、Gemini、GLM、Kimi 等模型中转站。",
         inLanguage: "zh-CN",
+        publisher: { "@id": "https://aiapirank.github.io/#organization" },
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://aiapirank.github.io/#organization",
+        name: "AI API Rank",
+        url: "https://aiapirank.github.io/",
+        description: "AI API 中转站实测排行与选型参考站点。",
+        sameAs: ["https://www.hvoyai.com/"],
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://aiapirank.github.io/#breadcrumb",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "AI 中转站排行榜", item: "https://aiapirank.github.io/" },
+        ],
       },
       {
         "@type": "CollectionPage",
         "@id": "https://aiapirank.github.io/#webpage",
         url: "https://aiapirank.github.io/",
-        name: "2026AI中转站评测推荐",
+        name: "AI中转站推荐排行榜2026",
         isPartOf: { "@id": "https://aiapirank.github.io/#website" },
         dateModified: data.updatedDate || data.generatedAt,
         description: `基于真实体验和公开监测数据，对 ${sites.length} 家 AI API 中转站的在线率、延迟、模型数量、用户评分、支付方式、退款和发票服务进行对比。`,
@@ -937,8 +1074,10 @@ async function generatePage() {
   const faq = buildFaq(coverage, updatedDate);
   const structuredData = JSON.stringify(buildStructuredData(data, sites, faq), null, 2).replaceAll("<", "\\u003c");
   const jsonLd = `    <script type="application/ld+json">\n${structuredData.split("\n").map((line) => `      ${line}`).join("\n")}\n    </script>`;
-  const rows = `              <tbody id="ranking-body">\n${sites.map(renderSite).join("\n")}\n              </tbody>`;
-  const summary = renderSeoSummary(sites, updatedDate);
+  // Strip indentation from each row: 1,095 pretty-printed rows cost several
+  // hundred KB of markup that the browser still has to parse.
+  const rows = `              <tbody id="ranking-body">\n${sites.map((site) => renderSite(site).replace(/\n\s*/g, "")).join("\n")}\n              </tbody>`;
+  const summary = renderSeoSummary(sites, updatedDate, vendorCounts);
 
   html = replaceGeneratedBlock(html, "JSON_LD", jsonLd, /    <script type="application\/ld\+json">[\s\S]*?<\/script>/);
   html = replaceGeneratedBlock(html, "SEO_SUMMARY", summary, /        <div class="seo-ranking-summary">[\s\S]*?<\/div>/);
@@ -952,16 +1091,26 @@ async function generatePage() {
   html = replaceElementText(html, "vendor-count", numberFormatter.format(vendorCount));
   html = replaceElementText(html, "updated-at", updatedDisplay || "时间未知");
   html = replaceElementText(html, "result-summary", `显示 ${sites.length} / ${sites.length} 个站点`);
+  const vendorOptions = [...vendorCounts.keys()]
+    .sort((a, b) => a.localeCompare(b, "zh-CN"))
+    .map((vendor) => `              <option value="${escapeHtml(vendor)}">${escapeHtml(vendor)}</option>`)
+    .join("\n");
+  html = html.replace(
+    /(<select id="vendor-filter">)[\s\S]*?(<\/select>)/,
+    `$1\n              <option value="all">全部厂商</option>\n${vendorOptions}\n            $2`,
+  );
   html = html.replace(/一次对比 <span id="hero-site-count">\d+<\/span> 家/, `一次对比 <span id="hero-site-count">${sites.length}</span> 家`);
   html = replaceMetaDescription(
     html,
-    `2026 AI 中转站评测推荐与排行榜，基于真实体验和公开监测数据，对 ${sites.slice(0, 3).map((site) => site.name).join("、")} 等 ${sites.length} 家 Claude Code、GPT、Grok、Gemini、GLM、Kimi API 中转站的在线率、响应延迟、模型数量、用户评分、支付方式、退款及发票服务进行对比，帮助开发者选择稳定、低延迟、适合长期使用的 AI API 服务。`,
+    `AI中转站推荐排行榜：${sites.length} 家 API 中转站实测排名，每日更新两次。在线率、延迟、模型覆盖、支付方式、退款与发票横向对比，`
+      + `可按 Claude Code、GPT、Gemini、DeepSeek、Grok 等厂商筛选；无赞助，不卖排名。`,
   );
-  const socialDescription = `真实体验无赞助，对比 ${sites.length} 家 Claude Code、GPT、Grok、Gemini、GLM、Kimi AI 中转站的在线率、延迟、模型覆盖、评分和服务政策。`;
+  const socialDescription = `真实体验无赞助：${sites.length} 家 AI 中转站每日实测排名，在线率、延迟、模型覆盖与退款开票政策横向对比，`
+    + "按 Claude Code、GPT、Gemini、DeepSeek、Grok 等厂商筛选。";
   html = replaceSocialDescription(html, "property", "og:description", socialDescription);
   html = replaceSocialDescription(html, "name", "twitter:description", socialDescription);
 
-  const pageTitle = `2026 AI中转站推荐排行榜 - ${sites.length}家Claude Code/GPT/Gemini API中转站实测对比`;
+  const pageTitle = `AI中转站推荐排行榜2026｜${sites.length}家API中转站实测·每日更新`;
   html = replaceTitle(html, pageTitle);
   html = replaceSocialDescription(html, "property", "og:title", pageTitle);
   html = replaceSocialDescription(html, "name", "twitter:title", pageTitle);

@@ -56,6 +56,10 @@ jobs:
           done
           exit 1
 
+      - name: Submit changed URLs to IndexNow (Bing)
+        if: success()
+        run: node scripts/submit-indexnow.mjs || echo "IndexNow submission failed (non-fatal)"
+
       - name: Report failure
         if: failure()
         uses: actions/github-script@v7
