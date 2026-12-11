@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <title>Gemini API 怎么开通与收费（2026）｜官方入口与国内接入指南</title>
+    <meta name="description" content="2026 Gemini API 实操指南：拆解 Google AI Studio 与 Vertex AI 两大官方入口差异、Key 申请与 curl 验证、百万 token 分档计费规则，以及国内直连与中转站接入的取舍要点。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Gemini API 怎么开通与收费（2026）｜官方入口与国内接入指南" />
+    <meta property="og:description" content="2026 Gemini API 实操指南：拆解 Google AI Studio 与 Vertex AI 两大官方入口差异、Key 申请与 curl 验证、百万 token 分档计费规则，以及国内直连与中转站接入的取舍要点。" />
+    <meta property="og:url" content="https://aiapirank.github.io/gemini-api/" />
+    <meta property="og:site_name" content="AI API Rank" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gemini API 怎么开通与收费（2026）｜官方入口与国内接入指南" />
+    <meta name="twitter:description" content="2026 Gemini API 实操指南：拆解 Google AI Studio 与 Vertex AI 两大官方入口差异、Key 申请与 curl 验证、百万 token 分档计费规则，以及国内直连与中转站接入的取舍要点。" />
+    <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
+    <link rel="canonical" href="https://aiapirank.github.io/gemini-api/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/gemini-api/" />
+    <link rel="alternate" hreflang="x-default" href="https://aiapirank.github.io/gemini-api/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=20261211-1" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://aiapirank.github.io/gemini-api/#article",
+            "headline": "Gemini API 怎么开通与收费（2026）｜官方入口与国内接入指南",
+            "description": "2026 Gemini API 实操指南：拆解 Google AI Studio 与 Vertex AI 两大官方入口差异、Key 申请与 curl 验证、百万 token 分档计费规则，以及国内直连与中转站接入的取舍要点。",
+            "inLanguage": "zh-CN",
+            "dateModified": "2026-12-10",
+            "mainEntityOfPage": "https://aiapirank.github.io/gemini-api/",
+            "publisher": {
+              "@id": "https://aiapirank.github.io/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://aiapirank.github.io/gemini-api/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "AI 中转站排行榜",
+                "item": "https://aiapirank.github.io/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Gemini API 指南",
+                "item": "https://aiapirank.github.io/gemini-api/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://aiapirank.github.io/gemini-api/#faq",
+            "inLanguage": "zh-CN",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Gemini API 有免费额度吗？够生产用吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Google AI Studio 提供免费层用于开发与原型测试，但有严格的每分钟请求数（RPM）和每日上限，且部分高阶模型受限。正式线上业务需要开启付费结算或迁移到 Vertex AI。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Gemini API 的 OpenAI 兼容地址能替代原生接口吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "常规文本对话可以兼容，但多模态输入、超长文档解析、特定工具调用参数及最新实验特性往往优先在原生接口提供，复杂场景建议以原生接口为准。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "没有境外信用卡怎么在国内调用 Gemini API？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "官方入口通常需要境外支付方式和可用网络环境；国内个人开发者多选择支持支付宝/微信结算的中转站。注意请求会经过第三方网关，敏感业务仍建议走官方渠道。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "怎样测试中转站的 Gemini 通道是不是“真多模态”？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不要只发纯文本问候。直接传一张高分辨率图片或一份数万字文档，观察是否超时、报错或被截断，同时核对账单里的模型名与 token 计费。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9d81e528d59ddfaa2cb20f123ad302ed";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../" aria-label="AI API Rank 首页">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>AI API</strong><small>RANK / 2026</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主要导航">
+          <a href="../">完整榜单</a>
+          <a href="../vendor/gemini/">Gemini API 中转榜</a>
+          <a href="#faq-title">常见问题</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell vendor-hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>Gemini API 指南</span>
+          </nav>
+          <h1 id="page-title">Gemini API 开通与计费指南</h1>
+          <p class="hero-description">调用 Google Gemini 模型前，先选对官方入口：个人与原型验证走 Google AI Studio，企业级配额、权限与合规结算走 Vertex AI。</p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="ghost-action" href="../vendor/gemini/">看 81 家中转站实测榜 →</a>
+          </div>
+        </div>
+        <aside class="snapshot-card" aria-label="接入概览">
+          <dl class="snapshot-grid">
+            <div><dt>收录支持站点</dt><dd>81</dd></div>
+            <div><dt>总榜评测家数</dt><dd>1100</dd></div>
+            <div><dt>官方入口</dt><dd>按量计费</dd></div>
+            <div><dt>数据状态</dt><dd>每日同步</dd></div>
+          </dl>
+          <div class="snapshot-card__footer"><span>更新于</span><strong>2026.12.10</strong></div>
+        </aside>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">01 / OFFICIAL VS RELAY</p>
+            <h2 id="overview-title">Gemini API 核心要点</h2>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Google AI Studio（个人与原型）</h3>
+            <p>登录 Google 账号即可生成 API Key，附带免费测试额度，适合快速验证模型能力；缺点是免费层 RPM/RPD 限额偏紧，且缺少企业级 SLA。</p>
+          </article>
+          <article class="guide-card">
+            <h3>Vertex AI（企业与生产）</h3>
+            <p>基于 Google Cloud 项目与结算账号，支持 IAM 细粒度权限、更高并发配额、区域部署与正式账单，适合长期生产和合规团队。</p>
+          </article>
+          <article class="guide-card">
+            <h3>按上下文分档计费</h3>
+            <p>Gemini 除区分输入/输出单价外，超长上下文档位（例如超过 200K tokens）与图片/音视频多模态输入往往采用独立费率，不能只按最低起步价估算。</p>
+          </article>
+          <article class="guide-card">
+            <h3>国内接入的现实门槛</h3>
+            <p>直连官方需同时满足境外网络环境与外币扣款方式。缺少任一条件时，常见替代是支持人民币结算的中转站，但务必确认是否完整转发多模态和原生工具调用。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="ranking-section shell" id="quickstart" aria-labelledby="quickstart-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">02 / QUICKSTART</p>
+            <h2 id="quickstart-title">开通与连通性验证步骤</h2>
+          </div>
+          <p>接口地址：<code>https://generativelanguage.googleapis.com/v1beta/openai/</code></p>
+        </div>
+
+        <div class="vendor-intro">
+          <h3>鉴权与端点说明</h3>
+          <p>原生接口使用 x-goog-api-key；OpenAI 兼容层使用 Authorization: Bearer。</p>
+          <p class="vendor-tip"><strong>最小验证</strong>先跑通一条 curl 确认 Key、网络和模型 ID 正常，再去配置客户端或充值更高额度。</p>
+        </div>
+
+        <div class="vendor-intro vendor-intro--detail">
+          <h3>四步上手清单</h3>
+          <p><strong>01.</strong> 在 Google AI Studio 或 Google Cloud 控制台创建绑定项目的 API Key，并写入本地环境变量 GEMINI_API_KEY。</p>
+          <p><strong>02.</strong> 先用 curl 请求模型列表接口，确认网络、Key 与项目结算状态正常，再去配置第三方客户端。</p>
+          <p><strong>03.</strong> 若接入仅支持 OpenAI 协议的客户端，可使用官方提供的 OpenAI 兼容端点；涉及图片、PDF 长文档或函数调用时，优先用原生接口对照验证。</p>
+          <p><strong>04.</strong> 对比成本时，用同一段长上下文样本记录输入、输出与缓存 token 明细，核对是否触发高上下文档位单价。</p>
+          <pre><code>curl &quot;https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY&quot;</code></pre>
+        </div>
+
+        <div class="funnel-cta">
+          <div class="funnel-cta__copy">
+            <h3>需要支持国内支付或一站式调用多家模型？</h3>
+            <p>本站已从 1100 家站点中筛出 81 家支持 Gemini API 的中转站，按在线率、延迟与退款开票政策实测排序。</p>
+          </div>
+          <a class="primary-action" href="../vendor/gemini/">
+            查看 Gemini API 中转站实测榜 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="faq-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">03 / FAQ</p>
+            <h2 id="faq-title">关于 Gemini API 的常见问题</h2>
+          </div>
+        </div>
+        <div class="faq-block">
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Gemini API 有免费额度吗？够生产用吗？</summary>
+              <p>Google AI Studio 提供免费层用于开发与原型测试，但有严格的每分钟请求数（RPM）和每日上限，且部分高阶模型受限。正式线上业务需要开启付费结算或迁移到 Vertex AI。</p>
+            </details>
+            <details class="faq-item">
+              <summary>Gemini API 的 OpenAI 兼容地址能替代原生接口吗？</summary>
+              <p>常规文本对话可以兼容，但多模态输入、超长文档解析、特定工具调用参数及最新实验特性往往优先在原生接口提供，复杂场景建议以原生接口为准。</p>
+            </details>
+            <details class="faq-item">
+              <summary>没有境外信用卡怎么在国内调用 Gemini API？</summary>
+              <p>官方入口通常需要境外支付方式和可用网络环境；国内个人开发者多选择支持支付宝/微信结算的中转站。注意请求会经过第三方网关，敏感业务仍建议走官方渠道。</p>
+            </details>
+            <details class="faq-item">
+              <summary>怎样测试中转站的 Gemini 通道是不是“真多模态”？</summary>
+              <p>不要只发纯文本问候。直接传一张高分辨率图片或一份数万字文档，观察是否超时、报错或被截断，同时核对账单里的模型名与 token 计费。</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="vendor-links">
+          <h3>更多官方 API 指南与榜单</h3>
+          <div class="vendor-link-list">
+            <a href="../">全部 1100 家中转站总榜</a>
+            <a href="../vendor/gemini/">Gemini API 中转站榜（81 家）</a>
+            <a href="../deepseek-api/">DeepSeek API 开通指南</a>
+            <a href="../gpt-api/">GPT API 开通指南</a>
+            <a href="../grok-api/">Grok API 开通指南</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="brand brand--footer" href="../">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span><strong>AI API</strong><small>RANK / 2026</small></span>
+          </a>
+          <p>先比较，再小额测试；重要调用保留备用方案。</p>
+        </div>
+        <div class="footer-meta">
+          <p>官方 API 开通参考与实测榜单</p>
+          <p>仅供选型参考，不构成服务背书或购买建议。</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

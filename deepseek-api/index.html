@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <title>DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南</title>
+    <meta name="description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南" />
+    <meta property="og:description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <meta property="og:url" content="https://aiapirank.github.io/deepseek-api/" />
+    <meta property="og:site_name" content="AI API Rank" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南" />
+    <meta name="twitter:description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
+    <link rel="canonical" href="https://aiapirank.github.io/deepseek-api/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/deepseek-api/" />
+    <link rel="alternate" hreflang="x-default" href="https://aiapirank.github.io/deepseek-api/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=20261211-1" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://aiapirank.github.io/deepseek-api/#article",
+            "headline": "DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南",
+            "description": "2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。",
+            "inLanguage": "zh-CN",
+            "dateModified": "2026-12-10",
+            "mainEntityOfPage": "https://aiapirank.github.io/deepseek-api/",
+            "publisher": {
+              "@id": "https://aiapirank.github.io/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://aiapirank.github.io/deepseek-api/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "AI 中转站排行榜",
+                "item": "https://aiapirank.github.io/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "DeepSeek API 指南",
+                "item": "https://aiapirank.github.io/deepseek-api/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://aiapirank.github.io/deepseek-api/#faq",
+            "inLanguage": "zh-CN",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "DeepSeek API 开放平台支持国内支付和开发票吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "支持。官方开放平台直接使用人民币充值，企业实名后可按平台流程申请发票，不需要海外信用卡或代充。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "只调用 DeepSeek 模型，有必要买中转站吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "大多数情况下没必要。直接走官方开放平台没有中间转发层，价格透明且稳定性更好；只有需要一个 Key 混用多家模型，或在高峰期准备备用通道时才考虑中转站。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "DeepSeek 网页版或 App 会员能用来调 API 吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不能。网页/App 面向终端对话产品，API 属于开放平台按 token 计费的开发者接口，两者的账户余额与额度完全独立。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "为什么调用 DeepSeek API 偶尔遇到限流或响应变慢？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "通常出现在工作日高峰或新模型发布期。建议在客户端设置合理超时与指数退避重试，关键业务可再配置一条高在线率的聚合中转通道作为故障兜底。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9d81e528d59ddfaa2cb20f123ad302ed";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../" aria-label="AI API Rank 首页">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>AI API</strong><small>RANK / 2026</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主要导航">
+          <a href="../">完整榜单</a>
+          <a href="../vendor/deepseek/">DeepSeek API 中转榜</a>
+          <a href="#faq-title">常见问题</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell vendor-hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>DeepSeek API 指南</span>
+          </nav>
+          <h1 id="page-title">DeepSeek API 开放平台指南</h1>
+          <p class="hero-description">与海外厂商不同，DeepSeek 官方开放平台原生支持国内手机号注册、人民币支付与企业开票。只用 DeepSeek 单一模型时，官方平台本身就是成本最低、链路最短的选择。</p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="ghost-action" href="../vendor/deepseek/">看 81 家中转站实测榜 →</a>
+          </div>
+        </div>
+        <aside class="snapshot-card" aria-label="接入概览">
+          <dl class="snapshot-grid">
+            <div><dt>收录支持站点</dt><dd>81</dd></div>
+            <div><dt>总榜评测家数</dt><dd>1100</dd></div>
+            <div><dt>官方入口</dt><dd>按量计费</dd></div>
+            <div><dt>数据状态</dt><dd>每日同步</dd></div>
+          </dl>
+          <div class="snapshot-card__footer"><span>更新于</span><strong>2026.12.10</strong></div>
+        </aside>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">01 / OFFICIAL VS RELAY</p>
+            <h2 id="overview-title">DeepSeek API 核心要点</h2>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>官方入口 platform.deepseek.com</h3>
+            <p>直接用国内手机号或邮箱注册，在控制台生成 API Key 并用微信/支付宝充值，企业账户可直接申请发票，无需任何境外支付工具。</p>
+          </article>
+          <article class="guide-card">
+            <h3>对话模型与推理模型分工</h3>
+            <p>开放平台提供通用对话模型与深度推理模型，具体模型 ID 以控制台文档为准；推理模型会额外返回思考过程字段，解析输出时需注意兼容。</p>
+          </article>
+          <article class="guide-card">
+            <h3>缓存命中显著拉低账单</h3>
+            <p>DeepSeek 对重复前缀提供上下文缓存折扣。代码助手、系统提示词较长的多轮对话场景中，缓存命中率高低往往比单价本身更能决定实际花费。</p>
+          </article>
+          <article class="guide-card">
+            <h3>分辨“DeepSeek API 购买”渠道</h3>
+            <p>搜索购买时务必核对域名是否为 platform.deepseek.com。非官方页面多为第三方聚合中转站或代充，只适合需要多模型统一 Key 或高峰备用通道的场景。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="ranking-section shell" id="quickstart" aria-labelledby="quickstart-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">02 / QUICKSTART</p>
+            <h2 id="quickstart-title">开通与连通性验证步骤</h2>
+          </div>
+          <p>接口地址：<code>https://api.deepseek.com/v1</code></p>
+        </div>
+
+        <div class="vendor-intro">
+          <h3>鉴权与端点说明</h3>
+          <p>完全兼容 OpenAI 协议，请求头使用 Authorization: Bearer $DEEPSEEK_API_KEY。</p>
+          <p class="vendor-tip"><strong>最小验证</strong>先跑通一条 curl 确认 Key、网络和模型 ID 正常，再去配置客户端或充值更高额度。</p>
+        </div>
+
+        <div class="vendor-intro vendor-intro--detail">
+          <h3>四步上手清单</h3>
+          <p><strong>01.</strong> 访问官方开放平台 platform.deepseek.com 注册账号，按需小额充值并在「API Keys」页面创建独立密钥。</p>
+          <p><strong>02.</strong> 在 OpenAI 兼容客户端里将 Base URL 设为 https://api.deepseek.com（若客户端不自动补 /v1，则填 https://api.deepseek.com/v1）。</p>
+          <p><strong>03.</strong> 用下方 curl 发送一次测试请求，确认模型 ID、流式返回与账单扣费正常。</p>
+          <p><strong>04.</strong> 若项目需要同时调度 DeepSeek、Claude、GPT、Gemini 等多家模型，再结合本站 DeepSeek 中转站实测榜挑选高在线率聚合渠道作为统一入口或备用线路。</p>
+          <pre><code>curl https://api.deepseek.com/chat/completions \
+  -H &quot;Authorization: Bearer $DEEPSEEK_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#039;{&quot;model&quot;:&quot;deepseek-chat&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;ping&quot;}]}&#039;</code></pre>
+        </div>
+
+        <div class="funnel-cta">
+          <div class="funnel-cta__copy">
+            <h3>需要支持国内支付或一站式调用多家模型？</h3>
+            <p>本站已从 1100 家站点中筛出 81 家支持 DeepSeek API 的中转站，按在线率、延迟与退款开票政策实测排序。</p>
+          </div>
+          <a class="primary-action" href="../vendor/deepseek/">
+            查看 DeepSeek API 中转站实测榜 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="faq-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">03 / FAQ</p>
+            <h2 id="faq-title">关于 DeepSeek API 的常见问题</h2>
+          </div>
+        </div>
+        <div class="faq-block">
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>DeepSeek API 开放平台支持国内支付和开发票吗？</summary>
+              <p>支持。官方开放平台直接使用人民币充值，企业实名后可按平台流程申请发票，不需要海外信用卡或代充。</p>
+            </details>
+            <details class="faq-item">
+              <summary>只调用 DeepSeek 模型，有必要买中转站吗？</summary>
+              <p>大多数情况下没必要。直接走官方开放平台没有中间转发层，价格透明且稳定性更好；只有需要一个 Key 混用多家模型，或在高峰期准备备用通道时才考虑中转站。</p>
+            </details>
+            <details class="faq-item">
+              <summary>DeepSeek 网页版或 App 会员能用来调 API 吗？</summary>
+              <p>不能。网页/App 面向终端对话产品，API 属于开放平台按 token 计费的开发者接口，两者的账户余额与额度完全独立。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么调用 DeepSeek API 偶尔遇到限流或响应变慢？</summary>
+              <p>通常出现在工作日高峰或新模型发布期。建议在客户端设置合理超时与指数退避重试，关键业务可再配置一条高在线率的聚合中转通道作为故障兜底。</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="vendor-links">
+          <h3>更多官方 API 指南与榜单</h3>
+          <div class="vendor-link-list">
+            <a href="../">全部 1100 家中转站总榜</a>
+            <a href="../vendor/deepseek/">DeepSeek API 中转站榜（81 家）</a>
+            <a href="../gemini-api/">Gemini API 开通指南</a>
+            <a href="../gpt-api/">GPT API 开通指南</a>
+            <a href="../grok-api/">Grok API 开通指南</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="brand brand--footer" href="../">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span><strong>AI API</strong><small>RANK / 2026</small></span>
+          </a>
+          <p>先比较，再小额测试；重要调用保留备用方案。</p>
+        </div>
+        <div class="footer-meta">
+          <p>官方 API 开通参考与实测榜单</p>
+          <p>仅供选型参考，不构成服务背书或购买建议。</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

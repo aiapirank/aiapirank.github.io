@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <title>Grok API（xAI）怎么申请与计费（2026）｜接口兼容与国内使用</title>
+    <meta name="description" content="2026 Grok API（xAI）申请与接入指南：整理 console.x.ai 开通流程、OpenAI 协议兼容端点、输入输出计费与生态差异，并说明支持 Grok 通道的国内中转站筛选要点。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Grok API（xAI）怎么申请与计费（2026）｜接口兼容与国内使用" />
+    <meta property="og:description" content="2026 Grok API（xAI）申请与接入指南：整理 console.x.ai 开通流程、OpenAI 协议兼容端点、输入输出计费与生态差异，并说明支持 Grok 通道的国内中转站筛选要点。" />
+    <meta property="og:url" content="https://aiapirank.github.io/grok-api/" />
+    <meta property="og:site_name" content="AI API Rank" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Grok API（xAI）怎么申请与计费（2026）｜接口兼容与国内使用" />
+    <meta name="twitter:description" content="2026 Grok API（xAI）申请与接入指南：整理 console.x.ai 开通流程、OpenAI 协议兼容端点、输入输出计费与生态差异，并说明支持 Grok 通道的国内中转站筛选要点。" />
+    <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
+    <link rel="canonical" href="https://aiapirank.github.io/grok-api/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/grok-api/" />
+    <link rel="alternate" hreflang="x-default" href="https://aiapirank.github.io/grok-api/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=20261211-1" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://aiapirank.github.io/grok-api/#article",
+            "headline": "Grok API（xAI）怎么申请与计费（2026）｜接口兼容与国内使用",
+            "description": "2026 Grok API（xAI）申请与接入指南：整理 console.x.ai 开通流程、OpenAI 协议兼容端点、输入输出计费与生态差异，并说明支持 Grok 通道的国内中转站筛选要点。",
+            "inLanguage": "zh-CN",
+            "dateModified": "2026-12-10",
+            "mainEntityOfPage": "https://aiapirank.github.io/grok-api/",
+            "publisher": {
+              "@id": "https://aiapirank.github.io/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://aiapirank.github.io/grok-api/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "AI 中转站排行榜",
+                "item": "https://aiapirank.github.io/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Grok API 指南",
+                "item": "https://aiapirank.github.io/grok-api/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://aiapirank.github.io/grok-api/#faq",
+            "inLanguage": "zh-CN",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Grok API 可以直接用 OpenAI 的 Python / Node SDK 调用吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。只需在初始化客户端时把 baseURL 改为 https://api.x.ai/v1 并填入 xAI 的 API Key，再指定控制台里的 Grok 模型名即可。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "X（Twitter）Premium 会员包含 Grok API 额度吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不包含。X 会员是在网页/App 内对话使用的消费级订阅，Grok API 需要在 console.x.ai 单独开通并按 token 计费。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "为什么支持 Grok 的中转站比 GPT/Claude 少很多？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "上游供货渠道和市场需求量都相对集中，只有覆盖较全的综合型中转站会维护稳定的 Grok 线路，因此更建议看长期在线率而非低价宣传。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "在国内如何稳定调用 Grok API？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "具备境外网络与外币卡时优先直连官方 console.x.ai；否则选择支持国内支付、在线率高且明确支持退款的综合中转站，并保留备用模型配置。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9d81e528d59ddfaa2cb20f123ad302ed";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../" aria-label="AI API Rank 首页">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>AI API</strong><small>RANK / 2026</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主要导航">
+          <a href="../">完整榜单</a>
+          <a href="../vendor/xai-grok/">Grok API 中转榜</a>
+          <a href="#faq-title">常见问题</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell vendor-hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>Grok API 指南</span>
+          </nav>
+          <h1 id="page-title">Grok API 申请与使用指南</h1>
+          <p class="hero-description">xAI 提供的 Grok API 在接口层面高度兼容 OpenAI 协议，接入改造成本极低；真正的门槛在于境外支付条件，以及第三方渠道覆盖面比 OpenAI / Anthropic 窄得多。</p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="ghost-action" href="../vendor/xai-grok/">看 77 家中转站实测榜 →</a>
+          </div>
+        </div>
+        <aside class="snapshot-card" aria-label="接入概览">
+          <dl class="snapshot-grid">
+            <div><dt>收录支持站点</dt><dd>77</dd></div>
+            <div><dt>总榜评测家数</dt><dd>1100</dd></div>
+            <div><dt>官方入口</dt><dd>按量计费</dd></div>
+            <div><dt>数据状态</dt><dd>每日同步</dd></div>
+          </dl>
+          <div class="snapshot-card__footer"><span>更新于</span><strong>2026.12.10</strong></div>
+        </aside>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">01 / OFFICIAL VS RELAY</p>
+            <h2 id="overview-title">Grok API 核心要点</h2>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>官方控制台 console.x.ai</h3>
+            <p>登录 xAI Console 创建 Team 与 API Key，绑定支持外币扣款的支付方式后即可按量调用，无需复杂的云平台项目配置。</p>
+          </article>
+          <article class="guide-card">
+            <h3>无缝兼容 OpenAI SDK</h3>
+            <p>只需把现有 OpenAI SDK 或聊天客户端的 Base URL 改为 https://api.x.ai/v1 并替换为 xAI Key，即可快速完成首次跑通。</p>
+          </article>
+          <article class="guide-card">
+            <h3>模型与参数细微差异</h3>
+            <p>虽然协议兼容，但 Grok 的上下文长度、工具调用字段、推理模式参数与 OpenAI 并非 100% 等价，复杂工作流切换前需逐项实测。</p>
+          </article>
+          <article class="guide-card">
+            <h3>第三方渠道较少，优先选综合站</h3>
+            <p>相比 GPT 与 Claude，支持 Grok 的中转站数量有限。如果通过中转使用，建议优先挑同时覆盖多家主流模型的综合站点，通道异常时便于立刻切换。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="ranking-section shell" id="quickstart" aria-labelledby="quickstart-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">02 / QUICKSTART</p>
+            <h2 id="quickstart-title">开通与连通性验证步骤</h2>
+          </div>
+          <p>接口地址：<code>https://api.x.ai/v1</code></p>
+        </div>
+
+        <div class="vendor-intro">
+          <h3>鉴权与端点说明</h3>
+          <p>兼容 OpenAI SDK 与客户端，使用 Authorization: Bearer $XAI_API_KEY 鉴权。</p>
+          <p class="vendor-tip"><strong>最小验证</strong>先跑通一条 curl 确认 Key、网络和模型 ID 正常，再去配置客户端或充值更高额度。</p>
+        </div>
+
+        <div class="vendor-intro vendor-intro--detail">
+          <h3>四步上手清单</h3>
+          <p><strong>01.</strong> 访问 console.x.ai 登录账号，新建 API Key 并按开发/生产环境分开管理。</p>
+          <p><strong>02.</strong> 将 Base URL 设为 https://api.x.ai/v1，在控制台确认当前可用的 Grok 模型 ID。</p>
+          <p><strong>03.</strong> 使用下方 curl 验证连通性与返回耗时，再接入正式应用或客户端。</p>
+          <p><strong>04.</strong> 若没有境外支付方式，可到本站 Grok API 中转站实测榜按在线率与退款政策筛选综合型站点，先小额试跑再决定长期使用。</p>
+          <pre><code>curl https://api.x.ai/v1/chat/completions \
+  -H &quot;Authorization: Bearer $XAI_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#039;{&quot;model&quot;:&quot;控制台可用 Grok 模型 ID&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;ping&quot;}]}&#039;</code></pre>
+        </div>
+
+        <div class="funnel-cta">
+          <div class="funnel-cta__copy">
+            <h3>需要支持国内支付或一站式调用多家模型？</h3>
+            <p>本站已从 1100 家站点中筛出 77 家支持 Grok API 的中转站，按在线率、延迟与退款开票政策实测排序。</p>
+          </div>
+          <a class="primary-action" href="../vendor/xai-grok/">
+            查看 Grok API 中转站实测榜 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="faq-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">03 / FAQ</p>
+            <h2 id="faq-title">关于 Grok API 的常见问题</h2>
+          </div>
+        </div>
+        <div class="faq-block">
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Grok API 可以直接用 OpenAI 的 Python / Node SDK 调用吗？</summary>
+              <p>可以。只需在初始化客户端时把 baseURL 改为 https://api.x.ai/v1 并填入 xAI 的 API Key，再指定控制台里的 Grok 模型名即可。</p>
+            </details>
+            <details class="faq-item">
+              <summary>X（Twitter）Premium 会员包含 Grok API 额度吗？</summary>
+              <p>不包含。X 会员是在网页/App 内对话使用的消费级订阅，Grok API 需要在 console.x.ai 单独开通并按 token 计费。</p>
+            </details>
+            <details class="faq-item">
+              <summary>为什么支持 Grok 的中转站比 GPT/Claude 少很多？</summary>
+              <p>上游供货渠道和市场需求量都相对集中，只有覆盖较全的综合型中转站会维护稳定的 Grok 线路，因此更建议看长期在线率而非低价宣传。</p>
+            </details>
+            <details class="faq-item">
+              <summary>在国内如何稳定调用 Grok API？</summary>
+              <p>具备境外网络与外币卡时优先直连官方 console.x.ai；否则选择支持国内支付、在线率高且明确支持退款的综合中转站，并保留备用模型配置。</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="vendor-links">
+          <h3>更多官方 API 指南与榜单</h3>
+          <div class="vendor-link-list">
+            <a href="../">全部 1100 家中转站总榜</a>
+            <a href="../vendor/xai-grok/">Grok API 中转站榜（77 家）</a>
+            <a href="../gemini-api/">Gemini API 开通指南</a>
+            <a href="../deepseek-api/">DeepSeek API 开通指南</a>
+            <a href="../gpt-api/">GPT API 开通指南</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="brand brand--footer" href="../">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span><strong>AI API</strong><small>RANK / 2026</small></span>
+          </a>
+          <p>先比较，再小额测试；重要调用保留备用方案。</p>
+        </div>
+        <div class="footer-meta">
+          <p>官方 API 开通参考与实测榜单</p>
+          <p>仅供选型参考，不构成服务背书或购买建议。</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

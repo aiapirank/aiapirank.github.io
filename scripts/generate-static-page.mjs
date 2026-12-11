@@ -2,14 +2,19 @@ import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promise
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { API_GUIDES, renderApiGuidePage } from "./api-guides.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
 const dataPath = path.join(projectRoot, "data.json");
 const indexPath = path.join(projectRoot, "index.html");
 const sitemapPath = path.join(projectRoot, "sitemap.xml");
+const llmsPath = path.join(projectRoot, "llms.txt");
 const vendorDirectory = path.join(projectRoot, "vendor");
 const siteOrigin = "https://aiapirank.github.io";
+// 首页静态 HTML 只预渲染前 50 名，把单页体积从 ~2MB 压到 <180KB 以保住 Core Web Vitals；
+// 其余站点在用户点击“展开更多”或搜索/筛选时由 app.js 按需从 data.json 渲染。
+const HOME_INITIAL_ROWS = 50;
 const BAIDU_TONGJI_SCRIPT = [
   "<script>",
   "var _hmt = _hmt || [];",
@@ -520,6 +525,10 @@ function renderContentSection(coverage, faq, updatedDate, vendorCounts) {
     .map((vendor) => `            <a href="./vendor/${vendor.slug}/">${escapeHtml(vendor.keyword)} <span>${vendorCounts.get(vendor.key)}</span></a>`)
     .join("\n");
 
+  const guideLinks = API_GUIDES
+    .map((guide) => `            <a href="./${guide.slug}/">${escapeHtml(guide.name)} 开通与计费指南</a>`)
+    .join("\n");
+
   return `      <section class="guide-section shell" aria-labelledby="guide-title">
         <div class="section-heading">
           <div>
@@ -562,6 +571,14 @@ ${faqItems}
           <p>只关心某一家模型？下面的分类页只列出支持该厂商的中转站，指标同步自总榜。</p>
           <div class="vendor-link-list">
 ${vendorLinks}
+          </div>
+        </div>
+
+        <div class="vendor-links" id="api-guides">
+          <h3>主流官方 API 开通与价格指南</h3>
+          <p>还没决定走官方还是中转？先看清官方入口、计费结构与国内接入条件。</p>
+          <div class="vendor-link-list">
+${guideLinks}
           </div>
         </div>
       </section>`;
@@ -714,11 +731,14 @@ function renderVendorPage(vendor, matches, updatedDate, totalSites) {
 ${section.paragraphs.map((paragraph) => `          <p>${escapeHtml(paragraph)}</p>`).join("\n")}
         </div>`).join("\n\n");
 
+  const relatedApiGuide = API_GUIDES.find((guide) => guide.vendorSlug === vendor.slug);
+
   return `<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="content-language" content="zh-CN" />
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -738,7 +758,7 @@ ${section.paragraphs.map((paragraph) => `          <p>${escapeHtml(paragraph)}</
     <link rel="alternate" hreflang="zh-CN" href="${canonical}" />
     <link rel="alternate" hreflang="x-default" href="${canonical}" />
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../../styles.css?v=20260726-1" />
+    <link rel="stylesheet" href="../../styles.css?v=20261211-1" />
     <script type="application/ld+json">
 ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
     </script>
@@ -766,6 +786,7 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
           </nav>
           <h1 id="page-title">${escapeHtml(vendor.keyword)}推荐排行榜</h1>
           <p class="hero-description">在 ${totalSites} 家中转站中筛选出 ${stats.count} 家支持 ${escapeHtml(vendor.label)} 的服务，按综合表现排序。数据更新于 ${escapeHtml(displayDate)}。</p>
+${relatedApiGuide ? `          <div class="hero-actions"><a class="ghost-action" href="../../${relatedApiGuide.slug}/">${escapeHtml(relatedApiGuide.name)} 官方开通与计费指南 →</a></div>` : ""}
         </div>
         <aside class="snapshot-card" aria-label="榜单概览">
           <dl class="snapshot-grid">
@@ -919,7 +940,64 @@ async function generateVendorPages(sites, updatedDate) {
   return generated;
 }
 
-function buildSitemap(vendorPages, updatedDate) {
+async function generateApiGuides(sites, updatedDate) {
+  const generated = [];
+  for (const guide of API_GUIDES) {
+    const vendorSiteCount = sites.filter((site) => site.models.includes(guide.vendorKey)).length;
+    const directory = path.join(projectRoot, guide.slug);
+    await mkdir(directory, { recursive: true });
+    await writeAtomically(
+      path.join(directory, "index.html"),
+      renderApiGuidePage({
+        guide,
+        vendorSiteCount,
+        totalSites: sites.length,
+        updatedDate,
+        siteOrigin,
+        baiduScript: BAIDU_TONGJI_SCRIPT,
+      }),
+    );
+    generated.push({ slug: guide.slug, count: vendorSiteCount });
+  }
+  return generated;
+}
+
+function buildLlmsTxt(sites, vendorPages, guidePages, updatedDate) {
+  const dateText = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "最近更新";
+  const topFive = sites.slice(0, 5)
+    .map((site) => `- ${site.name}（第 ${site.rank} 名）：在线率 ${formatPercent(site.uptime)}，延迟 ${formatLatency(site.latencyMs)}，覆盖 ${site.modelCount} 个模型`)
+    .join("\n");
+  const vendorLines = vendorPages
+    .map((page) => {
+      const cfg = VENDOR_PAGES.find((v) => v.slug === page.slug);
+      return `- [${cfg ? cfg.keyword : page.slug}](${siteOrigin}/vendor/${page.slug}/): ${page.count} 家实测对比`;
+    })
+    .join("\n");
+  const guideLines = guidePages
+    .map((page) => {
+      const cfg = API_GUIDES.find((g) => g.slug === page.slug);
+      return `- [${cfg ? cfg.name : page.slug} 开通与计费指南](${siteOrigin}/${page.slug}/): ${cfg ? cfg.lead : ""}`;
+    })
+    .join("\n");
+  return `# AI API Rank（AI中转站推荐排行榜）
+
+> AI API Rank（${siteOrigin}）收录 ${sites.length} 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：${dateText}。
+
+## 核心榜单
+- [AI 中转站推荐排行榜首页](${siteOrigin}/): ${sites.length} 家实测总榜、筛选与选型问答
+
+## 厂商分类实测榜
+${vendorLines}
+
+## 官方 API 开通与计费指南
+${guideLines}
+
+## 当前综合前五名
+${topFive}
+`;
+}
+
+function buildSitemap(vendorPages, guidePages, updatedDate) {
   const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "";
   const entry = (loc, priority, changefreq) => [
     "  <url>",
@@ -934,13 +1012,14 @@ function buildSitemap(vendorPages, updatedDate) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     entry(`${siteOrigin}/`, "1.0", "daily"),
+    ...guidePages.map((page) => entry(`${siteOrigin}/${page.slug}/`, "0.9", "daily")),
     ...vendorPages.map((page) => entry(`${siteOrigin}/vendor/${page.slug}/`, "0.8", "daily")),
     "</urlset>",
     "",
   ].join("\n");
 }
 
-function buildStructuredData(data, sites, faq) {
+function buildStructuredData(data, sites, homeSites, faq) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -960,7 +1039,6 @@ function buildStructuredData(data, sites, faq) {
         name: "AI API Rank",
         url: "https://aiapirank.github.io/",
         description: "AI API 中转站实测排行与选型参考站点。",
-        sameAs: ["https://www.hvoyai.com/"],
       },
       {
         "@type": "BreadcrumbList",
@@ -983,10 +1061,10 @@ function buildStructuredData(data, sites, faq) {
       {
         "@type": "ItemList",
         "@id": "https://aiapirank.github.io/#ranking-list",
-        name: "2026 AI API 中转站排行榜",
-        numberOfItems: sites.length,
+        name: "2026 AI API 中转站排行榜前 50 名",
+        numberOfItems: homeSites.length,
         itemListOrder: "https://schema.org/ItemListOrderAscending",
-        itemListElement: sites.map((site) => ({
+        itemListElement: homeSites.map((site) => ({
           "@type": "ListItem",
           position: site.rank,
           name: site.name,
@@ -1070,18 +1148,22 @@ async function generatePage() {
     : updatedDate;
 
   let html = await readFile(indexPath, "utf8");
+  const homeSites = sites.slice(0, HOME_INITIAL_ROWS);
   const coverage = buildCoverage(sites);
   const faq = buildFaq(coverage, updatedDate);
-  const structuredData = JSON.stringify(buildStructuredData(data, sites, faq), null, 2).replaceAll("<", "\\u003c");
+  const structuredData = JSON.stringify(buildStructuredData(data, sites, homeSites, faq), null, 2).replaceAll("<", "\\u003c");
   const jsonLd = `    <script type="application/ld+json">\n${structuredData.split("\n").map((line) => `      ${line}`).join("\n")}\n    </script>`;
-  // Strip indentation from each row: 1,095 pretty-printed rows cost several
-  // hundred KB of markup that the browser still has to parse.
-  const rows = `              <tbody id="ranking-body">\n${sites.map((site) => renderSite(site).replace(/\n\s*/g, "")).join("\n")}\n              </tbody>`;
+  // 首屏只静态输出前 50 名，压低首包 HTML 体积与 DOM 节点数；其余由 app.js 按需加载。
+  const rows = `              <tbody id="ranking-body">\n${homeSites.map((site) => renderSite(site).replace(/\n\s*/g, "")).join("\n")}\n              </tbody>`;
   const summary = renderSeoSummary(sites, updatedDate, vendorCounts);
+  const loadMoreBlock = sites.length > homeSites.length
+    ? `        <div class="hero-actions" id="load-more-wrap" style="margin-top:20px;justify-content:center;">\n          <button class="ghost-action" id="load-more-button" type="button">展开更多站点（当前前 ${homeSites.length} / 共 ${sites.length} 家）</button>\n        </div>`
+    : "";
 
   html = replaceGeneratedBlock(html, "JSON_LD", jsonLd, /    <script type="application\/ld\+json">[\s\S]*?<\/script>/);
   html = replaceGeneratedBlock(html, "SEO_SUMMARY", summary, /        <div class="seo-ranking-summary">[\s\S]*?<\/div>/);
   html = replaceGeneratedBlock(html, "RANKING_ROWS", rows, /              <tbody id="ranking-body">[\s\S]*?<\/tbody>/);
+  html = replaceGeneratedBlock(html, "LOAD_MORE", loadMoreBlock, /        <div class="hero-actions" id="load-more-wrap"[\s\S]*?<\/div>/);
   html = replaceGeneratedBlock(html, "GUIDE", renderContentSection(coverage, faq, updatedDate, vendorCounts));
   html = html.replace('<div class="table-state" id="loading-state" role="status">', '<div class="table-state" id="loading-state" role="status" hidden>');
   html = html.replace('<div class="table-scroll" id="table-container" hidden>', '<div class="table-scroll" id="table-container">');
@@ -1090,7 +1172,7 @@ async function generatePage() {
   html = replaceElementText(html, "average-latency", formatLatency(average(latencies)));
   html = replaceElementText(html, "vendor-count", numberFormatter.format(vendorCount));
   html = replaceElementText(html, "updated-at", updatedDisplay || "时间未知");
-  html = replaceElementText(html, "result-summary", `显示 ${sites.length} / ${sites.length} 个站点`);
+  html = replaceElementText(html, "result-summary", `显示前 ${homeSites.length} / ${sites.length} 个站点（搜索或点击下方可查看全部）`);
   const vendorOptions = [...vendorCounts.keys()]
     .sort((a, b) => a.localeCompare(b, "zh-CN"))
     .map((vendor) => `              <option value="${escapeHtml(vendor)}">${escapeHtml(vendor)}</option>`)
@@ -1118,10 +1200,12 @@ async function generatePage() {
   await writeAtomically(indexPath, html);
 
   const vendorPages = await generateVendorPages(sites, updatedDate.slice(0, 10));
-  await writeAtomically(sitemapPath, buildSitemap(vendorPages, updatedDate.slice(0, 10)));
+  const guidePages = await generateApiGuides(sites, updatedDate.slice(0, 10));
+  await writeAtomically(sitemapPath, buildSitemap(vendorPages, guidePages, updatedDate.slice(0, 10)));
+  await writeAtomically(llmsPath, buildLlmsTxt(sites, vendorPages, guidePages, updatedDate.slice(0, 10)));
 
-  process.stdout.write(`已生成 index.html：${sites.length} 个静态表格行，数据日期 ${updatedDate || "未知"}\n`);
-  process.stdout.write(`已生成 ${vendorPages.length} 个厂商页：${vendorPages.map((page) => `${page.slug}(${page.count})`).join("、")}\n`);
+  process.stdout.write(`已生成 index.html：首屏 ${homeSites.length} 行 / 共 ${sites.length} 家站点，数据日期 ${updatedDate || "未知"}\n`);
+  process.stdout.write(`已生成 ${vendorPages.length} 个厂商页、${guidePages.length} 个官方 API 指南页与 llms.txt\n`);
 }
 
 if (shouldSync) await syncData();

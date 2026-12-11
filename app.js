@@ -1,9 +1,11 @@
+const PAGE_STEP = 100;
 const state = {
   sites: [],
   query: "",
   vendor: "all",
   service: "all",
   sortBy: "rank",
+  limit: 50,
 };
 
 const elements = {
@@ -26,6 +28,8 @@ const elements = {
   emptyState: document.querySelector("#empty-state"),
   tableContainer: document.querySelector("#table-container"),
   dataNote: document.querySelector("#data-note"),
+  loadMoreWrap: document.querySelector("#load-more-wrap"),
+  loadMoreButton: document.querySelector("#load-more-button"),
 };
 
 const numberFormatter = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
@@ -262,10 +266,25 @@ function setView(view) {
   elements.emptyState.hidden = view !== "empty";
 }
 
+function isFiltered() {
+  return Boolean(state.query.trim()) || state.vendor !== "all" || state.service !== "all" || state.sortBy !== "rank";
+}
+
 function renderTable() {
   const sites = visibleSites();
-  elements.rankingBody.innerHTML = sites.map(renderSite).join("");
-  elements.resultSummary.textContent = `显示 ${numberFormatter.format(sites.length)} / ${numberFormatter.format(state.sites.length)} 个站点`;
+  const limit = isFiltered() ? sites.length : Math.min(state.limit, sites.length);
+  const shown = sites.slice(0, limit);
+  elements.rankingBody.innerHTML = shown.map(renderSite).join("");
+  elements.resultSummary.textContent = limit < sites.length
+    ? `显示前 ${numberFormatter.format(limit)} / ${numberFormatter.format(sites.length)} 个站点（搜索或点击下方可查看全部）`
+    : `显示 ${numberFormatter.format(sites.length)} / ${numberFormatter.format(state.sites.length)} 个站点`;
+  if (elements.loadMoreWrap && elements.loadMoreButton) {
+    const remaining = sites.length - limit;
+    elements.loadMoreWrap.hidden = remaining <= 0;
+    if (remaining > 0) {
+      elements.loadMoreButton.textContent = `展开更多站点（再显示 ${Math.min(PAGE_STEP, remaining)} 家 · 剩余 ${numberFormatter.format(remaining)} 家）`;
+    }
+  }
   setView(sites.length ? "ready" : "empty");
 }
 
@@ -335,10 +354,7 @@ async function loadData() {
     populateVendorFilter();
     elements.updatedAt.textContent = formatUpdatedAt(data);
 
-    // The full table is already rendered in index.html (it has to be there for
-    // crawlers and for users without JS). Rebuilding 1,095 rows into ~2 MB of
-    // innerHTML costs seconds on mobile, so only re-render once a filter is used.
-    elements.resultSummary.textContent = `显示 ${numberFormatter.format(state.sites.length)} / ${numberFormatter.format(state.sites.length)} 个站点`;
+    elements.resultSummary.textContent = `显示前 ${Math.min(state.limit, state.sites.length)} / ${numberFormatter.format(state.sites.length)} 个站点`;
     setView(state.sites.length ? "ready" : "empty");
   } catch (error) {
     console.error(error);
@@ -355,6 +371,7 @@ function resetFilters() {
   state.vendor = "all";
   state.service = "all";
   state.sortBy = "rank";
+  state.limit = 50;
   elements.searchInput.value = "";
   elements.vendorFilter.value = "all";
   elements.serviceFilter.value = "all";
@@ -394,6 +411,16 @@ elements.retryButton.addEventListener("click", () => {
   dataPromise = null;
   loadData();
 });
+if (elements.loadMoreButton) {
+  elements.loadMoreButton.addEventListener("click", async () => {
+    elements.loadMoreButton.disabled = true;
+    elements.loadMoreButton.textContent = "正在加载更多站点…";
+    await ensureData();
+    state.limit += PAGE_STEP;
+    elements.loadMoreButton.disabled = false;
+    renderTable();
+  });
+}
 
 // data.json (≈0.9 MB) is only needed once a visitor filters, so it is fetched
 // lazily. The first paint uses the pre-rendered table in the HTML.

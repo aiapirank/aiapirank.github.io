@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="content-language" content="zh-CN" />
+    <title>GPT API（OpenAI）开通指南 2026｜价格、限流与国内接入方式</title>
+    <meta name="description" content="2026 GPT API（OpenAI Platform）开通与使用说明：区分 ChatGPT 订阅与按量 API、项目级 Key 与速率分级（Tier）机制、Responses/Chat 接口示例，以及国内开发者的合规替代路径。" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="theme-color" content="#0b1020" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="GPT API（OpenAI）开通指南 2026｜价格、限流与国内接入方式" />
+    <meta property="og:description" content="2026 GPT API（OpenAI Platform）开通与使用说明：区分 ChatGPT 订阅与按量 API、项目级 Key 与速率分级（Tier）机制、Responses/Chat 接口示例，以及国内开发者的合规替代路径。" />
+    <meta property="og:url" content="https://aiapirank.github.io/gpt-api/" />
+    <meta property="og:site_name" content="AI API Rank" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GPT API（OpenAI）开通指南 2026｜价格、限流与国内接入方式" />
+    <meta name="twitter:description" content="2026 GPT API（OpenAI Platform）开通与使用说明：区分 ChatGPT 订阅与按量 API、项目级 Key 与速率分级（Tier）机制、Responses/Chat 接口示例，以及国内开发者的合规替代路径。" />
+    <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
+    <link rel="canonical" href="https://aiapirank.github.io/gpt-api/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/gpt-api/" />
+    <link rel="alternate" hreflang="x-default" href="https://aiapirank.github.io/gpt-api/" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../styles.css?v=20261211-1" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Article",
+            "@id": "https://aiapirank.github.io/gpt-api/#article",
+            "headline": "GPT API（OpenAI）开通指南 2026｜价格、限流与国内接入方式",
+            "description": "2026 GPT API（OpenAI Platform）开通与使用说明：区分 ChatGPT 订阅与按量 API、项目级 Key 与速率分级（Tier）机制、Responses/Chat 接口示例，以及国内开发者的合规替代路径。",
+            "inLanguage": "zh-CN",
+            "dateModified": "2026-12-10",
+            "mainEntityOfPage": "https://aiapirank.github.io/gpt-api/",
+            "publisher": {
+              "@id": "https://aiapirank.github.io/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://aiapirank.github.io/gpt-api/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "AI 中转站排行榜",
+                "item": "https://aiapirank.github.io/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "GPT API 指南",
+                "item": "https://aiapirank.github.io/gpt-api/"
+              }
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://aiapirank.github.io/gpt-api/#faq",
+            "inLanguage": "zh-CN",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "买了 ChatGPT Plus 就能直接用 GPT API 吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不能。ChatGPT Plus 是网页与客户端产品订阅，不包含 OpenAI Platform 的 API 调用余额；调 API 必须在平台后台单独充值。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "新申请的 GPT API Key 为什么一并发就报 429？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "通常是账号处于初始 Tier 档位，每分钟请求数（RPM）或 token 上限偏低。先降低并发并加入退避重试，同时检查后台是否已成功预充余额。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "中转站标称的 GPT 低倍率为什么实际账单差别很大？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "实际花费取决于充值换算比例、模型倍率、分组倍率、缓存读写价以及失败请求是否扣费。最稳妥的办法是用同一条真实任务复算一次实际人民币账单。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "怎样判断一个 GPT 中转站能不能接编程或 Agent 工具？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "除了普通聊天，必须实测流式输出（stream）、工具调用（function calling / tools）、长上下文与 Responses API 兼容性，缺一项都会导致代理工具报错。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?9d81e528d59ddfaa2cb20f123ad302ed";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="../" aria-label="AI API Rank 首页">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>AI API</strong><small>RANK / 2026</small></span>
+        </a>
+        <nav class="site-nav" aria-label="主要导航">
+          <a href="../">完整榜单</a>
+          <a href="../vendor/openai-gpt/">GPT API 中转榜</a>
+          <a href="#faq-title">常见问题</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell vendor-hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <nav class="breadcrumb" aria-label="面包屑导航">
+            <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>GPT API 指南</span>
+          </nav>
+          <h1 id="page-title">GPT API 开通与接入指南</h1>
+          <p class="hero-description">OpenAI 的 GPT API 是按 token 计费的开发者接口，和 ChatGPT Plus/Pro 网页订阅完全独立。搞清楚组织分级、接口格式与风控边界，可以少踩九成接入坑。</p>
+          <div class="hero-actions">
+            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="ghost-action" href="../vendor/openai-gpt/">看 102 家中转站实测榜 →</a>
+          </div>
+        </div>
+        <aside class="snapshot-card" aria-label="接入概览">
+          <dl class="snapshot-grid">
+            <div><dt>收录支持站点</dt><dd>102</dd></div>
+            <div><dt>总榜评测家数</dt><dd>1100</dd></div>
+            <div><dt>官方入口</dt><dd>按量计费</dd></div>
+            <div><dt>数据状态</dt><dd>每日同步</dd></div>
+          </dl>
+          <div class="snapshot-card__footer"><span>更新于</span><strong>2026.12.10</strong></div>
+        </aside>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">01 / OFFICIAL VS RELAY</p>
+            <h2 id="overview-title">GPT API 核心要点</h2>
+          </div>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>API 余额与 ChatGPT 订阅分离</h3>
+            <p>ChatGPT 网页订阅额度不能拿来调 API；调用 GPT API 必须在 OpenAI Platform 单独预充值并创建项目级 API Key。</p>
+          </article>
+          <article class="guide-card">
+            <h3>速率分级（Usage Tier）决定并发</h3>
+            <p>新账号默认处于低级别 Tier，RPM/TPM 限额较低，容易触发 429 限流；随历史充值与账龄增长，限额才会自动上调。</p>
+          </article>
+          <article class="guide-card">
+            <h3>Chat Completions 与 Responses API</h3>
+            <p>传统客户端普遍走 /v1/chat/completions，新一代代理与编程工具（如 Codex）大量转向 /v1/responses，选渠道时要核对两条协议是否都兼容。</p>
+          </article>
+          <article class="guide-card">
+            <h3>国内接入的取舍与风险</h3>
+            <p>官方账号对注册环境、境外支付卡和调用来源风控较严；若改用支持国内支付的中转站，务必核对具体 GPT 模型版本、缓存计费与工具调用完整性。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="ranking-section shell" id="quickstart" aria-labelledby="quickstart-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">02 / QUICKSTART</p>
+            <h2 id="quickstart-title">开通与连通性验证步骤</h2>
+          </div>
+          <p>接口地址：<code>https://api.openai.com/v1</code></p>
+        </div>
+
+        <div class="vendor-intro">
+          <h3>鉴权与端点说明</h3>
+          <p>统一使用 Authorization: Bearer $OPENAI_API_KEY，建议按项目隔离密钥并设置月预算上限。</p>
+          <p class="vendor-tip"><strong>最小验证</strong>先跑通一条 curl 确认 Key、网络和模型 ID 正常，再去配置客户端或充值更高额度。</p>
+        </div>
+
+        <div class="vendor-intro vendor-intro--detail">
+          <h3>四步上手清单</h3>
+          <p><strong>01.</strong> 在 OpenAI Platform 创建组织与项目，开启预付费余额并设置 Hard Limit 防止密钥泄露造成超额扣费。</p>
+          <p><strong>02.</strong> 生成项目专属 API Key，存入环境变量 OPENAI_API_KEY，避免硬编码进前端或公开仓库。</p>
+          <p><strong>03.</strong> 用 curl 测试目标模型的最小请求，核对 HTTP 状态码与 usage 字段的输入/输出 token 数。</p>
+          <p><strong>04.</strong> 若需国内直连或一站式对比多款模型，可查看本站 GPT 中转站实测榜，先小额充值并用同一 prompt 做多站横向实测。</p>
+          <pre><code>curl https://api.openai.com/v1/chat/completions \
+  -H &quot;Authorization: Bearer $OPENAI_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#039;{&quot;model&quot;:&quot;控制台可用 GPT 模型 ID&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;ping&quot;}]}&#039;</code></pre>
+        </div>
+
+        <div class="funnel-cta">
+          <div class="funnel-cta__copy">
+            <h3>需要支持国内支付或一站式调用多家模型？</h3>
+            <p>本站已从 1100 家站点中筛出 102 家支持 GPT API 的中转站，按在线率、延迟与退款开票政策实测排序。</p>
+          </div>
+          <a class="primary-action" href="../vendor/openai-gpt/">
+            查看 GPT API 中转站实测榜 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="guide-section shell" aria-labelledby="faq-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-index">03 / FAQ</p>
+            <h2 id="faq-title">关于 GPT API 的常见问题</h2>
+          </div>
+        </div>
+        <div class="faq-block">
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>买了 ChatGPT Plus 就能直接用 GPT API 吗？</summary>
+              <p>不能。ChatGPT Plus 是网页与客户端产品订阅，不包含 OpenAI Platform 的 API 调用余额；调 API 必须在平台后台单独充值。</p>
+            </details>
+            <details class="faq-item">
+              <summary>新申请的 GPT API Key 为什么一并发就报 429？</summary>
+              <p>通常是账号处于初始 Tier 档位，每分钟请求数（RPM）或 token 上限偏低。先降低并发并加入退避重试，同时检查后台是否已成功预充余额。</p>
+            </details>
+            <details class="faq-item">
+              <summary>中转站标称的 GPT 低倍率为什么实际账单差别很大？</summary>
+              <p>实际花费取决于充值换算比例、模型倍率、分组倍率、缓存读写价以及失败请求是否扣费。最稳妥的办法是用同一条真实任务复算一次实际人民币账单。</p>
+            </details>
+            <details class="faq-item">
+              <summary>怎样判断一个 GPT 中转站能不能接编程或 Agent 工具？</summary>
+              <p>除了普通聊天，必须实测流式输出（stream）、工具调用（function calling / tools）、长上下文与 Responses API 兼容性，缺一项都会导致代理工具报错。</p>
+            </details>
+          </div>
+        </div>
+
+        <div class="vendor-links">
+          <h3>更多官方 API 指南与榜单</h3>
+          <div class="vendor-link-list">
+            <a href="../">全部 1100 家中转站总榜</a>
+            <a href="../vendor/openai-gpt/">GPT API 中转站榜（102 家）</a>
+            <a href="../gemini-api/">Gemini API 开通指南</a>
+            <a href="../deepseek-api/">DeepSeek API 开通指南</a>
+            <a href="../grok-api/">Grok API 开通指南</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="brand brand--footer" href="../">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span><strong>AI API</strong><small>RANK / 2026</small></span>
+          </a>
+          <p>先比较，再小额测试；重要调用保留备用方案。</p>
+        </div>
+        <div class="footer-meta">
+          <p>官方 API 开通参考与实测榜单</p>
+          <p>仅供选型参考，不构成服务背书或购买建议。</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
