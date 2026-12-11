@@ -1,22 +1,22 @@
 # AI API Rank（AI中转站推荐排行榜）
 
-> AI API Rank（https://aiapirank.github.io）收录 1100 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：2026-12-10。
+> AI API Rank（https://aiapirank.github.io）收录 1105 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：2026-12-11。
 
 ## 核心榜单
-- [AI 中转站推荐排行榜首页](https://aiapirank.github.io/): 1100 家实测总榜、筛选与选型问答
+- [AI 中转站推荐排行榜首页](https://aiapirank.github.io/): 1105 家实测总榜、筛选与选型问答
 
 ## 厂商分类实测榜
-- [Claude Code 中转站](https://aiapirank.github.io/vendor/claude-code/): 95 家实测对比
-- [GPT 中转站](https://aiapirank.github.io/vendor/openai-gpt/): 102 家实测对比
-- [Gemini API 中转站](https://aiapirank.github.io/vendor/gemini/): 81 家实测对比
-- [DeepSeek API 中转站](https://aiapirank.github.io/vendor/deepseek/): 81 家实测对比
-- [GLM API 中转站](https://aiapirank.github.io/vendor/zhipu-glm/): 69 家实测对比
-- [Kimi API 中转站](https://aiapirank.github.io/vendor/kimi/): 66 家实测对比
-- [Grok API 中转站](https://aiapirank.github.io/vendor/xai-grok/): 77 家实测对比
-- [MiniMax API 中转站](https://aiapirank.github.io/vendor/minimax/): 44 家实测对比
+- [Claude Code 中转站](https://aiapirank.github.io/vendor/claude-code/): 94 家实测对比
+- [GPT 中转站](https://aiapirank.github.io/vendor/openai-gpt/): 100 家实测对比
+- [Gemini API 中转站](https://aiapirank.github.io/vendor/gemini/): 80 家实测对比
+- [DeepSeek API 中转站](https://aiapirank.github.io/vendor/deepseek/): 79 家实测对比
+- [GLM API 中转站](https://aiapirank.github.io/vendor/zhipu-glm/): 68 家实测对比
+- [Kimi API 中转站](https://aiapirank.github.io/vendor/kimi/): 65 家实测对比
+- [Grok API 中转站](https://aiapirank.github.io/vendor/xai-grok/): 75 家实测对比
+- [MiniMax API 中转站](https://aiapirank.github.io/vendor/minimax/): 45 家实测对比
 - [通义千问 API 中转站](https://aiapirank.github.io/vendor/alibaba-qwen/): 39 家实测对比
 - [小米 AI API 中转站](https://aiapirank.github.io/vendor/xiaomi/): 25 家实测对比
-- [豆包 API 中转站](https://aiapirank.github.io/vendor/bytedance-doubao/): 16 家实测对比
+- [豆包 API 中转站](https://aiapirank.github.io/vendor/bytedance-doubao/): 17 家实测对比
 
 ## 官方 API 开通与计费指南
 - [Gemini API 开通与计费指南](https://aiapirank.github.io/gemini-api/): 调用 Google Gemini 模型前，先选对官方入口：个人与原型验证走 Google AI Studio，企业级配额、权限与合规结算走 Vertex AI。
@@ -25,8 +25,8 @@
 - [Grok API 开通与计费指南](https://aiapirank.github.io/grok-api/): xAI 提供的 Grok API 在接口层面高度兼容 OpenAI 协议，接入改造成本极低；真正的门槛在于境外支付条件，以及第三方渠道覆盖面比 OpenAI / Anthropic 窄得多。
 
 ## 当前综合前五名
-- ToTokens（第 1 名）：在线率 99.4%，延迟 4.4 s，覆盖 37 个模型
-- 云渡（第 2 名）：在线率 100%，延迟 3.9 s，覆盖 40 个模型
-- Modelflare（第 3 名）：在线率 95.6%，延迟 9 s，覆盖 57 个模型
-- 速蹬（第 4 名）：在线率 99.4%，延迟 3.6 s，覆盖 32 个模型
-- SudoCode（第 5 名）：在线率 99.8%，延迟 3.9 s，覆盖 26 个模型
+- ToTokens（第 1 名）：在线率 89.7%，延迟 4.8 s，覆盖 37 个模型
+- 云渡（第 2 名）：在线率 99.4%，延迟 4.1 s，覆盖 40 个模型
+- Modelflare（第 3 名）：在线率 98.3%，延迟 7.8 s，覆盖 62 个模型
+- ToolCode（第 4 名）：在线率 100%，延迟 3.6 s，覆盖 38 个模型
+- 灵算（第 5 名）：在线率 98.1%，延迟 4.5 s，覆盖 32 个模型
