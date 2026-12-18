@@ -405,7 +405,7 @@ ${guide.steps.map((step, index) => `          <p><strong>0${index + 1}.</strong>
         <div class="funnel-cta">
           <div class="funnel-cta__copy">
             <h3>需要支持国内支付或一站式调用多家模型？</h3>
-            <p>本站已从 ${totalSites} 家站点中筛出 ${vendorSiteCount} 家支持 ${escapeHtml(guide.name)} 的中转站，按在线率、延迟与退款开票政策实测排序。</p>
+            <p>本站收录了 ${vendorSiteCount} 家支持 ${escapeHtml(guide.name)} 的中转站，可查看各站的在线率和响应延迟。</p>
           </div>
           <a class="primary-action" href="../vendor/${guide.vendorSlug}/">
             查看 ${escapeHtml(guide.name)} 中转站实测榜 <span aria-hidden="true">→</span>

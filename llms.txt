@@ -1,21 +1,21 @@
 # AI API Rank（AI中转站推荐排行榜）
 
-> AI API Rank（https://aiapirank.github.io）收录 1125 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：2026-12-15。
+> AI API Rank（https://aiapirank.github.io）收录 500 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：2026-12-16。
 
 ## 核心榜单
-- [AI 中转站推荐排行榜首页](https://aiapirank.github.io/): 1125 家实测总榜、筛选与选型问答
+- [AI 中转站推荐排行榜首页](https://aiapirank.github.io/): 500 家实测总榜、筛选与选型问答
 
 ## 厂商分类实测榜
-- [Claude Code 中转站](https://aiapirank.github.io/vendor/claude-code/): 100 家实测对比
-- [GPT 中转站](https://aiapirank.github.io/vendor/openai-gpt/): 105 家实测对比
-- [Gemini API 中转站](https://aiapirank.github.io/vendor/gemini/): 85 家实测对比
-- [DeepSeek API 中转站](https://aiapirank.github.io/vendor/deepseek/): 83 家实测对比
-- [GLM API 中转站](https://aiapirank.github.io/vendor/zhipu-glm/): 72 家实测对比
-- [Kimi API 中转站](https://aiapirank.github.io/vendor/kimi/): 69 家实测对比
-- [Grok API 中转站](https://aiapirank.github.io/vendor/xai-grok/): 76 家实测对比
-- [MiniMax API 中转站](https://aiapirank.github.io/vendor/minimax/): 49 家实测对比
-- [通义千问 API 中转站](https://aiapirank.github.io/vendor/alibaba-qwen/): 42 家实测对比
-- [小米 AI API 中转站](https://aiapirank.github.io/vendor/xiaomi/): 27 家实测对比
+- [Claude Code 中转站](https://aiapirank.github.io/vendor/claude-code/): 99 家实测对比
+- [GPT 中转站](https://aiapirank.github.io/vendor/openai-gpt/): 102 家实测对比
+- [Gemini API 中转站](https://aiapirank.github.io/vendor/gemini/): 87 家实测对比
+- [DeepSeek API 中转站](https://aiapirank.github.io/vendor/deepseek/): 88 家实测对比
+- [GLM API 中转站](https://aiapirank.github.io/vendor/zhipu-glm/): 74 家实测对比
+- [Kimi API 中转站](https://aiapirank.github.io/vendor/kimi/): 72 家实测对比
+- [Grok API 中转站](https://aiapirank.github.io/vendor/xai-grok/): 77 家实测对比
+- [MiniMax API 中转站](https://aiapirank.github.io/vendor/minimax/): 52 家实测对比
+- [通义千问 API 中转站](https://aiapirank.github.io/vendor/alibaba-qwen/): 44 家实测对比
+- [小米 AI API 中转站](https://aiapirank.github.io/vendor/xiaomi/): 28 家实测对比
 - [豆包 API 中转站](https://aiapirank.github.io/vendor/bytedance-doubao/): 19 家实测对比
 
 ## 官方 API 开通与计费指南
@@ -25,8 +25,8 @@
 - [Grok API 开通与计费指南](https://aiapirank.github.io/grok-api/): xAI 提供的 Grok API 在接口层面高度兼容 OpenAI 协议，接入改造成本极低；真正的门槛在于境外支付条件，以及第三方渠道覆盖面比 OpenAI / Anthropic 窄得多。
 
 ## 当前综合前五名
-- ToTokens（第 1 名）：在线率 95.8%，延迟 5.1 s，覆盖 37 个模型
-- 云渡（第 2 名）：在线率 99.4%，延迟 3.8 s，覆盖 41 个模型
-- Modelflare（第 3 名）：在线率 98.7%，延迟 7.4 s，覆盖 62 个模型
-- ToolCode（第 4 名）：在线率 100%，延迟 3.5 s，覆盖 37 个模型
-- 速蹬（第 5 名）：在线率 99.5%，延迟 3.7 s，覆盖 34 个模型
+- 云渡（第 1 名）：在线率 98.5%，延迟 4.1 s，覆盖 41 个模型
+- ToolCode（第 2 名）：在线率 100%，延迟 3.5 s，覆盖 36 个模型
+- ToTokens（第 3 名）：在线率 97%，延迟 4.7 s，覆盖 37 个模型
+- 灵珑AI（第 4 名）：在线率 99.7%，延迟 3.6 s，覆盖 49 个模型
+- Modelflare（第 5 名）：在线率 98.2%，延迟 7.5 s，覆盖 62 个模型

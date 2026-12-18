@@ -3,6 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { API_GUIDES, renderApiGuidePage } from "./api-guides.mjs";
+import { rankSites } from "./ranking.mjs";
 import { downloadDirectory } from "./exports.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -230,42 +231,6 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function normalizeBoolean(value) {
-  if (value === true || value === "yes" || value === 1) return true;
-  if (value === false || value === "no" || value === 0) return false;
-  return null;
-}
-
-function toFiniteNumber(value) {
-  if (value === null || value === undefined || value === "") return NaN;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : NaN;
-}
-
-function normalizeSite(site, index) {
-  const models = Array.isArray(site.models) ? site.models.filter(Boolean).map(String) : [];
-  const paymentMethods = Array.isArray(site.paymentMethods)
-    ? site.paymentMethods.filter(Boolean).map(String)
-    : [];
-  const modelCount = Number(site.modelCount ?? models.length);
-
-  return {
-    rank: Number(site.rank) || index + 1,
-    name: String(site.name || "未命名站点"),
-    url: String(site.url || "#"),
-    establishedDate: String(site.establishedDate || "").trim(),
-    models,
-    modelCount: Number.isFinite(modelCount) ? modelCount : models.length,
-    uptime: toFiniteNumber(site.uptime),
-    latencyMs: toFiniteNumber(site.latencyMs),
-    userRating: toFiniteNumber(site.userRating),
-    ratingCount: toFiniteNumber(site.ratingCount),
-    paymentMethods,
-    supportsRefund: normalizeBoolean(site.supportsRefund),
-    supportsInvoice: normalizeBoolean(site.supportsInvoice),
-  };
-}
-
 function validateData(data) {
   if (!data || typeof data !== "object" || !Array.isArray(data.sites) || !data.sites.length) {
     throw new Error("目录中缺少非空 sites 数组");
@@ -412,7 +377,7 @@ function renderSeoSummary(sites, updatedDate, vendorCounts = new Map()) {
 
   return `        <div class="seo-ranking-summary">
           <h3>${monthText} AI 中转站推荐排行榜摘要</h3>
-          <p>当前榜单共评测 ${sites.length} 家 AI API 中转站，每日更新两次。${details}。</p>
+          <p>本期榜单收录 ${sites.length} 家 AI API 中转站。${details}。</p>
           <p>榜单前十五名还包括${rest}，覆盖 Claude Code、OpenAI GPT、Grok、Gemini、GLM、Kimi、DeepSeek 等主流模型及开发工具。</p>
           <p>按厂商筛选：${vendorLinks}。每个站点的实时在线率曲线、价格倍率与评价原文，可以在 <a href="https://www.hvoyai.com/?utm_source=aiapirank&amp;utm_medium=referral&amp;utm_campaign=summary" target="_blank" rel="noopener">禾维 AI 的站点档案</a> 里查看。</p>
         </div>`;
@@ -461,7 +426,7 @@ function buildFaq(coverage, updatedDate) {
     },
     {
       question: "排名靠前就一定更好吗？",
-      answer: "不一定。排名是多项指标的综合结果，但你的实际需求可能只关心其中一项。比如你只用 Claude Code，那么一个模型覆盖少但 Anthropic 通道稳定的站点可能比综合排名更高的站点更适合。建议用筛选和排序功能，按自己关心的维度重新排列，而不是直接取榜首。",
+      answer: "不一定。选站时，更重要的是看服务是否适合你的使用场景。比如你只用 Claude Code，那么一个模型覆盖少但 Anthropic 通道稳定的站点可能比综合排名更高的站点更适合。建议用筛选和排序功能，按自己关心的维度重新排列，而不是直接取榜首。",
     },
     {
       question: "中转站会跑路吗？一次充多少钱比较合适？",
@@ -481,7 +446,7 @@ function buildFaq(coverage, updatedDate) {
     },
     {
       question: "Claude Code 用哪个中转站比较稳？",
-      answer: "Claude Code 长会话消耗大、对中断敏感，选站应优先看在线率而不是延迟排名，并确认站点支持 Anthropic 的流式响应和工具调用——只转发对话接口的站点无法支撑 Claude Code。榜单的 Claude Code 分类页按综合表现列出了全部支持站点，可以先按在线率和退款政策筛一遍，再小额实测。",
+      answer: "Claude Code 长会话消耗大、对中断敏感，选站应优先看在线率而不是延迟排名，并确认站点支持 Anthropic 的流式响应和工具调用——只转发对话接口的站点无法支撑 Claude Code。Claude Code 分类页列出了支持该工具的站点，可以先按在线率和退款政策筛一遍，再小额实测。",
     },
   ];
 }
@@ -512,12 +477,12 @@ function renderContentSection(coverage, faq, updatedDate, vendorCounts) {
         <div class="guide-grid">
           <article class="guide-card">
             <h3>数据从哪里来</h3>
-            <p>榜单收录 ${coverage.total} 家 AI API 中转站，指标来自禾维 AI 的公开监测数据，每天更新两次，当前数据日期为 ${escapeHtml(dateText)}。榜单不接受赞助投放，排名不出售。</p>
+            <p>站点资料和监测数据来自禾维 AI，数据日期为 ${escapeHtml(dateText)}。榜单不接受赞助投放，排名不出售。</p>
           </article>
 
           <article class="guide-card">
             <h3>数据覆盖率</h3>
-            <p>并非所有收录站点都有完整监测数据。当前 ${coverage.total} 家中，${coverage.uptimeMeasured} 家有在线率数据，${coverage.latencyMeasured} 家有延迟数据，${coverage.ratingMeasured} 家有用户评分。缺失指标在表格中显示为“--”，不参与推断，也不按 0 计算。</p>
+            <p>并非所有收录站点都有完整监测数据。当前 ${coverage.total} 家中，${coverage.uptimeMeasured} 家有在线率数据，${coverage.latencyMeasured} 家有延迟数据，${coverage.ratingMeasured} 家有用户评分。缺失指标显示为“--”。</p>
           </article>
 
           <article class="guide-card">
@@ -757,7 +722,7 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
             <a href="../../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>${escapeHtml(vendor.label)}</span>
           </nav>
           <h1 id="page-title">${escapeHtml(vendor.keyword)}推荐排行榜</h1>
-          <p class="hero-description">在 ${totalSites} 家中转站中筛选出 ${stats.count} 家支持 ${escapeHtml(vendor.label)} 的服务，按综合表现排序。数据更新于 ${escapeHtml(displayDate)}。</p>
+          <p class="hero-description">在 ${totalSites} 家中转站中筛选出 ${stats.count} 家支持 ${escapeHtml(vendor.label)} 的服务。数据更新于 ${escapeHtml(displayDate)}。</p>
 ${relatedApiGuide ? `          <div class="hero-actions"><a class="ghost-action" href="../../${relatedApiGuide.slug}/">${escapeHtml(relatedApiGuide.name)} 官方开通与计费指南 →</a></div>` : ""}
         </div>
         <aside class="snapshot-card" aria-label="榜单概览">
@@ -815,7 +780,7 @@ ${matches.map((site, index) => renderVendorRow(site, index + 1)).join("\n")}
           </div>
         </div>
 
-        <p class="data-note">排名沿用总榜的综合顺序，仅筛选出支持 ${escapeHtml(vendor.label)} 的站点。在线率与延迟为第三方探测采样，接入前请自行小额测试。</p>
+        <p class="data-note">在线率与延迟为第三方探测采样，接入前请自行小额测试。</p>
 
         <div class="funnel-cta">
           <div class="funnel-cta__copy">
@@ -1107,7 +1072,7 @@ async function generatePage() {
     ? await downloadDirectory(process.env.EXPORT_DATA_API_KEY)
     : JSON.parse(await readFile(dataPath, "utf8"));
   validateData(data);
-  const sites = data.sites.map(normalizeSite).sort((a, b) => a.rank - b.rank);
+  const sites = rankSites(data.sites);
   const uptimes = sites.map((site) => site.uptime).filter(Number.isFinite);
   const latencies = sites.map((site) => site.latencyMs).filter(Number.isFinite);
   const average = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;

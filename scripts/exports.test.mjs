@@ -37,6 +37,7 @@ test("the public search index covers the complete ranking without an export file
   assert.ok(total && index);
   const ranks = [...index.matchAll(/data-rank="(\d+)"/g)].map((m) => Number(m[1]));
   assert.equal(ranks.length, total);
-  assert.equal(new Set(ranks).size, total);
+  assert.ok(total <= 500);
+  assert.deepEqual(ranks, Array.from({ length: total }, (_, i) => i + 1));
   assert.doesNotMatch(index, /data-description=|data-note=|<script/i);
 });
