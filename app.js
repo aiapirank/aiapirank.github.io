@@ -37,25 +37,6 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-function toFiniteNumber(value) {
-  if (value === null || value === undefined || value === "") return NaN;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : NaN;
-}
-
-function readSite(entry) {
-  const d = entry.dataset;
-  const list = (value) => value ? value.split("|").map(decodeURIComponent) : [];
-  const policy = (value) => value ? value === "yes" : null;
-  return {
-    rank: Number(d.rank), name: entry.textContent, url: entry.getAttribute("href"),
-    establishedDate: d.date, models: list(d.vendors), modelCount: Number(d.count),
-    uptime: toFiniteNumber(d.uptime), latencyMs: toFiniteNumber(d.latency),
-    userRating: toFiniteNumber(d.rating), ratingCount: toFiniteNumber(d.votes),
-    paymentMethods: list(d.payment), supportsRefund: policy(d.refund), supportsInvoice: policy(d.invoice),
-  };
-}
-
 function safeUrl(value) {
   try {
     const url = new URL(value);
@@ -97,8 +78,8 @@ function formatEstablishedDate(value) {
 }
 
 function renderEstablishedDate(site) {
-  if (!site.establishedDate) return "";
-  return `<span class="site-established-date">创建于 <time datetime="${escapeHtml(site.establishedDate)}">${escapeHtml(formatEstablishedDate(site.establishedDate))}</time></span>`;
+  if (!site.date) return "";
+  return `<span class="site-established-date">创建于 <time datetime="${escapeHtml(site.date)}">${escapeHtml(formatEstablishedDate(site.date))}</time></span>`;
 }
 
 function qualityClass(type, value) {
@@ -191,7 +172,7 @@ function renderSite(site) {
         <div class="tag-list">${renderModelTags(site.models)}</div>
       </td>
       <td class="rating-cell">${renderRating(site)}</td>
-      <td class="payment-cell"><div class="payment-list">${renderPaymentTags(site.paymentMethods)}</div></td>
+      <td class="payment-cell"><div class="payment-list">${renderPaymentTags(site.payments)}</div></td>
       <td class="policy-cell">
         <div class="policy-list">
           <div class="policy-item"><span class="policy-label">退款</span>${policyStatus(site.supportsRefund)}</div>
@@ -218,7 +199,7 @@ function visibleSites() {
         site.name,
         getDomain(site.url),
         ...site.models,
-        ...site.paymentMethods,
+        ...site.payments,
       ].join(" ").toLocaleLowerCase("zh-CN").includes(query);
 
       const matchesVendor = state.vendor === "all" || site.models.includes(state.vendor);
@@ -268,9 +249,9 @@ function renderTable() {
 function ensureData() {
   if (state.sites.length) return true;
   try {
-    const entries = document.querySelector("#ranking-index").content.children;
-    if (!entries.length) throw new Error("缺少搜索索引");
-    state.sites = Array.from(entries, readSite);
+    const entries = JSON.parse(document.querySelector("#ranking-index").textContent);
+    if (!Array.isArray(entries) || !entries.length) throw new Error("缺少搜索索引");
+    state.sites = entries;
     return true;
   } catch (error) {
     console.error(error);

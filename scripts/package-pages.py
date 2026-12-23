@@ -40,6 +40,12 @@ for loc in ET.parse(ROOT / 'sitemap.xml').findall('{*}url/{*}loc'):
 if 'index.html' not in routes:
     raise SystemExit('Missing homepage')
 
+# Only this compatibility redirect may ship outside the sitemap.
+redirect = 'vendor/spacexai/index.html'
+if redirect in routes:
+    raise SystemExit('Compatibility redirect must not appear in the sitemap')
+routes.add(redirect)
+
 OUTPUT.mkdir()  # Never mix artifacts from different builds.
 for name in sorted(PUBLIC | routes):
     source = ROOT / name

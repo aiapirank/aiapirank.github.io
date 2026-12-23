@@ -175,6 +175,8 @@ Claude Code、Codex、长对话和大型代码库分析会反复发送大量上�
 
 设置环境变量 `EXPORT_DATA_API_KEY` 后运行 `npm run sync`。生成器在内存中处理目录，更新首页、厂商页、API 指南、结构化数据、站点地图和 `llms.txt`。本地已有私有快照时可用 `npm run build` 离线构建。不要将密钥或原始快照放入发布目录。
 
+首页保留前 50 行静态表格，搜索索引只含榜单公开字段。厂商页的型号报价样本与每日监测目录独立：更新 `scripts/generate-static-page.mjs` 中的 `quote` 时，同时核对型号榜来源、报价日期、样本数、上下限和中位价（人民币 / 百万输入 Token）。页面显示的相对价格以样本中位价为基准，不是站点扣费倍率。
+
 ## 项目结构
 
 ```text
@@ -194,4 +196,6 @@ Claude Code、Codex、长对话和大型代码库分析会反复发送大量上�
 └── README.md                            # 入门指南与部署说明
 ```
 
-Pages 的 Source 选择 **GitHub Actions**。推送到 `main` 或定时、手动触发时，工作流先同步和校验，再运行 `python3 -I scripts/package-pages.py`，将 sitemap 中的页面与指定公开资源打包到新建的 `dist/` 目录。不会向仓库提交快照或每日生成物。
+Pages 的 Source 选择 **GitHub Actions**。每天北京时间 09:17 定时构建一次，也可通过推送到 `main` 或手动触发。仅周一定时部署成功后向 IndexNow 提交一次线上 sitemap 中的 URL。
+
+工作流先同步和校验，再运行 `python3 -I scripts/package-pages.py`，将 sitemap 中的页面、`/vendor/spacexai/` 旧地址跳转页和指定公开资源打包到新建的 `dist/` 目录。不会向仓库提交快照或每日生成物。

@@ -65,12 +65,13 @@ export const API_GUIDES = [
     vendorKey: "DeepSeek",
     vendorSlug: "deepseek",
     name: "DeepSeek API",
-    title: "DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南",
+    title: "DeepSeek API 价格对比与国内接入｜官方直连还是中转站？",
     description:
-      "2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。",
-    h1: "DeepSeek API 开放平台指南",
+      "比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。",
+    h1: "DeepSeek API 价格对比与国内接入",
     lead:
-      "与海外厂商不同，DeepSeek 官方开放平台原生支持国内手机号注册、人民币支付与企业开票。只用 DeepSeek 单一模型时，官方平台本身就是成本最低、链路最短的选择。",
+      "只用 DeepSeek，可以先试官方直连；需要多模型共用一个 Key 或备用线路，再比较中转站。选站时先看在线率和延迟，再用同一条请求核对两边的实际扣费。",
+    highlightRanking: true,
     endpoint: "https://api.deepseek.com/v1",
     authNote: "完全兼容 OpenAI 协议，请求头使用 Authorization: Bearer $DEEPSEEK_API_KEY。",
     cards: [
@@ -79,8 +80,8 @@ export const API_GUIDES = [
         body: "直接用国内手机号或邮箱注册，在控制台生成 API Key 并用微信/支付宝充值，企业账户可直接申请发票，无需任何境外支付工具。",
       },
       {
-        title: "对话模型与推理模型分工",
-        body: "开放平台提供通用对话模型与深度推理模型，具体模型 ID 以控制台文档为准；推理模型会额外返回思考过程字段，解析输出时需注意兼容。",
+        title: "把两份账单换算成人民币",
+        body: "按相同模型和用量，分别计算缓存命中、未命中的输入费用和输出费用。中转站再核对分组倍率与充值汇率。例如直连花 2 元，中转实付 3 元，实际成本就是直连的 1.5 倍。这里是算例，不是报价。",
       },
       {
         title: "缓存命中显著拉低账单",
@@ -351,8 +352,9 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
           <h1 id="page-title">${escapeHtml(guide.h1)}</h1>
           <p class="hero-description">${escapeHtml(guide.lead)}</p>
           <div class="hero-actions">
-            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
-            <a class="ghost-action" href="../vendor/${guide.vendorSlug}/">看 ${vendorSiteCount} 家中转站实测榜 →</a>
+${guide.highlightRanking ? `            <a class="primary-action" href="../vendor/${guide.vendorSlug}/">对比 ${vendorSiteCount} 家中转站在线率与延迟 →</a>
+            <a class="ghost-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>` : `            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="ghost-action" href="../vendor/${guide.vendorSlug}/">看 ${vendorSiteCount} 家中转站实测榜 →</a>`}
           </div>
         </div>
         <aside class="snapshot-card" aria-label="接入概览">

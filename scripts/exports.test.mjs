@@ -33,11 +33,18 @@ test("the public search index covers the complete ranking without an export file
   const [html, app, llms] = await Promise.all(["index.html", "app.js", "llms.txt"].map(read));
   assert.doesNotMatch(html + app + llms, /(?:data|prices)\.json|DataDownload/);
   const total = Number(html.match(/id="hero-site-count">(\d+)/)?.[1]);
-  const index = html.match(/<template id="ranking-index">([\s\S]*?)<\/template>/)?.[1];
+  const index = html.match(/<script type="application\/json" id="ranking-index">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(total && index);
-  const ranks = [...index.matchAll(/data-rank="(\d+)"/g)].map((m) => Number(m[1]));
-  assert.equal(ranks.length, total);
+  assert.doesNotMatch(html, /<template id="ranking-index"|1095 家|每天同步两次|每日更新两次/);
+  assert.doesNotMatch(index, /</);
+  const entries = JSON.parse(index);
   assert.ok(total <= 500);
-  assert.deepEqual(ranks, Array.from({ length: total }, (_, i) => i + 1));
-  assert.doesNotMatch(index, /data-description=|data-note=|<script/i);
+  assert.deepEqual(entries.map((site) => site.rank), Array.from({ length: total }, (_, i) => i + 1));
+  assert.equal(html.match(/id="footer-site-count">(\d+)/)?.[1], String(total));
+  for (const site of entries) {
+    assert.deepEqual(Object.keys(site).sort(), [
+      "date", "latencyMs", "modelCount", "models", "name", "payments", "rank",
+      "ratingCount", "supportsInvoice", "supportsRefund", "uptime", "url", "userRating",
+    ]);
+  }
 });

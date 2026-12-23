@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="content-language" content="zh-CN" />
-    <title>DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南</title>
-    <meta name="description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <title>DeepSeek API 价格对比与国内接入｜官方直连还是中转站？</title>
+    <meta name="description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b1020" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南" />
-    <meta property="og:description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <meta property="og:title" content="DeepSeek API 价格对比与国内接入｜官方直连还是中转站？" />
+    <meta property="og:description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
     <meta property="og:url" content="https://aiapirank.github.io/deepseek-api/" />
     <meta property="og:site_name" content="AI API Rank" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南" />
-    <meta name="twitter:description" content="2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。" />
+    <meta name="twitter:title" content="DeepSeek API 价格对比与国内接入｜官方直连还是中转站？" />
+    <meta name="twitter:description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
     <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
     <link rel="canonical" href="https://aiapirank.github.io/deepseek-api/" />
     <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/deepseek-api/" />
@@ -31,8 +31,8 @@
           {
             "@type": "Article",
             "@id": "https://aiapirank.github.io/deepseek-api/#article",
-            "headline": "DeepSeek API 开放平台（2026）｜开通充值、价格与购买指南",
-            "description": "2026 DeepSeek API 开放平台（platform.deepseek.com）实用指南：国内手机号注册、人民币充值与开票、OpenAI 兼容接入代码、缓存命中计费说明，以及购买 API 时如何分辨官方与第三方中转。",
+            "headline": "DeepSeek API 价格对比与国内接入｜官方直连还是中转站？",
+            "description": "比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。",
             "inLanguage": "zh-CN",
             "dateModified": "2026-12-16",
             "mainEntityOfPage": "https://aiapirank.github.io/deepseek-api/",
@@ -131,11 +131,11 @@ var _hmt = _hmt || [];
           <nav class="breadcrumb" aria-label="面包屑导航">
             <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>DeepSeek API 指南</span>
           </nav>
-          <h1 id="page-title">DeepSeek API 开放平台指南</h1>
-          <p class="hero-description">与海外厂商不同，DeepSeek 官方开放平台原生支持国内手机号注册、人民币支付与企业开票。只用 DeepSeek 单一模型时，官方平台本身就是成本最低、链路最短的选择。</p>
+          <h1 id="page-title">DeepSeek API 价格对比与国内接入</h1>
+          <p class="hero-description">只用 DeepSeek，可以先试官方直连；需要多模型共用一个 Key 或备用线路，再比较中转站。选站时先看在线率和延迟，再用同一条请求核对两边的实际扣费。</p>
           <div class="hero-actions">
-            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
-            <a class="ghost-action" href="../vendor/deepseek/">看 88 家中转站实测榜 →</a>
+            <a class="primary-action" href="../vendor/deepseek/">对比 88 家中转站在线率与延迟 →</a>
+            <a class="ghost-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <aside class="snapshot-card" aria-label="接入概览">
@@ -162,8 +162,8 @@ var _hmt = _hmt || [];
             <p>直接用国内手机号或邮箱注册，在控制台生成 API Key 并用微信/支付宝充值，企业账户可直接申请发票，无需任何境外支付工具。</p>
           </article>
           <article class="guide-card">
-            <h3>对话模型与推理模型分工</h3>
-            <p>开放平台提供通用对话模型与深度推理模型，具体模型 ID 以控制台文档为准；推理模型会额外返回思考过程字段，解析输出时需注意兼容。</p>
+            <h3>把两份账单换算成人民币</h3>
+            <p>按相同模型和用量，分别计算缓存命中、未命中的输入费用和输出费用。中转站再核对分组倍率与充值汇率。例如直连花 2 元，中转实付 3 元，实际成本就是直连的 1.5 倍。这里是算例，不是报价。</p>
           </article>
           <article class="guide-card">
             <h3>缓存命中显著拉低账单</h3>

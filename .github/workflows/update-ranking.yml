@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 1,5,9,13 * * *" # 09:17, 13:17, 17:17, 21:17 Asia/Shanghai
+    - cron: "17 1 * * 1" # Monday 01:17 UTC, with IndexNow after deployment
+    - cron: "17 1 * * 0,2-6" # Tuesday–Sunday 01:17 UTC
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,7 @@ jobs:
           done
           echo "All sync attempts failed"
           exit 1
+
       - name: Check generated ranking
         run: node --check app.js && node --test scripts/*.test.mjs
 
@@ -67,6 +69,7 @@ jobs:
 
   notify:
     needs: deploy
+    if: github.event_name == 'schedule' && github.event.schedule == '17 1 * * 1' && needs.deploy.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

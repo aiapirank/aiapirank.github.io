@@ -40,6 +40,11 @@ const VENDOR_PAGES = [
     slug: "claude-code",
     label: "Claude / Claude Code",
     keyword: "Claude Code 中转站",
+    quote: {
+      model: "Claude Opus 5.6", board: "opus56", date: "2026-12-23", samples: 26,
+      low: 1.4, median: 5, high: 13.4, official: "https://claude.com/pricing#api",
+      note: "Claude Code 是客户端。选用 Opus 5.6 时，另核对长会话的缓存写入、读取和输出费用，并用一次工具调用测试兼容性。",
+    },
     intro: "Claude Code 是目前使用中转站最集中的场景之一。它按 token 计费且上下文窗口大，长时间编码会话的消耗远高于普通对话，"
       + "因此单次请求的稳定性比峰值速度更重要——一次中断可能让整段会话的上下文重来。选站时优先看在线率而非延迟排名，"
       + "并确认站点是否支持 Anthropic 官方的流式响应和工具调用，这两项缺失会直接影响 Claude Code 的可用性。",
@@ -82,6 +87,11 @@ const VENDOR_PAGES = [
     slug: "gemini",
     label: "Google Gemini",
     keyword: "Gemini API 中转站",
+    quote: {
+      model: "Gemini 4 Neon", board: "gemini4neon", date: "2026-12-23", samples: 4,
+      low: 1.5, median: 2.98, high: 6.3, official: "https://ai.google.dev/gemini-api/docs/pricing",
+      note: "这组报价只有 4 个样本。用 Gemini 4 Neon 处理图片或长文档时，先核对输入类型和上下文长度对应的费率，再比较同一份文件的实际扣费。",
+    },
     intro: "Gemini 的长上下文和多模态能力是主要卖点，但也让中转站之间的差异更明显：处理超长上下文和图片输入对中转层的转发实现要求更高，"
       + "部分站点在长请求下会出现截断或超时。如果你的场景涉及长文档或图像输入，务必用接近真实负载的请求实测，"
       + "而不是只用简短对话验证连通性。",
@@ -175,6 +185,11 @@ const VENDOR_PAGES = [
     slug: "xai-grok",
     label: "xAI Grok",
     keyword: "Grok API 中转站",
+    quote: {
+      model: "Grok 4.7", board: "grok47", date: "2026-12-23", samples: 28,
+      low: 0.03, median: 0.47, high: 19, official: "https://docs.x.ai/developers/models",
+      note: "Grok 4.7 不同线路的报价差距很大。先用中位价估算预算，再确认所选分组、输出和搜索工具是否另行收费。",
+    },
     intro: "Grok 的中转覆盖率明显低于 OpenAI 和 Anthropic，可选站点数量有限，因此挑选空间较小。"
       + "在可选项本就不多的情况下，建议优先考虑同时接入多家厂商的综合型站点，"
       + "这样即使 Grok 通道出现问题也有替代方案，而不必重新找服务商。",
@@ -252,12 +267,15 @@ function safeUrl(value) {
   }
 }
 
-// Only public table fields; descriptions and export metadata are not part of search.
-function renderSearchEntry(site) {
-  const metric = (value) => Number.isFinite(value) ? value : "";
-  const policy = (value) => value === null ? "" : value ? "yes" : "no";
-  const list = (items) => escapeHtml(items.map(encodeURIComponent).join("|"));
-  return `<a href="${escapeHtml(safeUrl(site.url))}" data-rank="${site.rank}" data-date="${escapeHtml(site.establishedDate)}" data-count="${site.modelCount}" data-vendors="${list(site.models)}" data-uptime="${metric(site.uptime)}" data-latency="${metric(site.latencyMs)}" data-rating="${metric(site.userRating)}" data-votes="${metric(site.ratingCount)}" data-payment="${list(site.paymentMethods)}" data-refund="${policy(site.supportsRefund)}" data-invoice="${policy(site.supportsInvoice)}">${escapeHtml(site.name)}</a>`;
+// 仅序列化公开展示字段；转义 <，避免站点名中的 </script> 提前结束数据块。
+function renderSearchIndex(sites) {
+  const rows = sites.map((site) => JSON.stringify({
+    rank: site.rank, name: site.name, url: safeUrl(site.url), date: site.establishedDate,
+    models: site.models, modelCount: site.modelCount, uptime: site.uptime, latencyMs: site.latencyMs,
+    userRating: site.userRating, ratingCount: site.ratingCount, payments: site.paymentMethods,
+    supportsRefund: site.supportsRefund, supportsInvoice: site.supportsInvoice,
+  }));
+  return `<script type="application/json" id="ranking-index">[\n${rows.join(",\n").replaceAll("<", "\\u003c")}\n]</script>`;
 }
 
 function formatPercent(value) {
@@ -406,7 +424,7 @@ function buildFaq(coverage, updatedDate) {
   return [
     {
       question: "这份 AI 中转站排行榜的数据是怎么来的？",
-      answer: `榜单收录 ${coverage.total} 家 AI API 中转站，数据来自禾维 AI 的公开监测，每天同步两次，当前快照日期为 ${dateText}。榜单不接受赞助，排名不出售。需要说明的是，并非所有站点都有完整监测数据：${coverage.total} 家中有 ${coverage.uptimeMeasured} 家有在线率数据、${coverage.latencyMeasured} 家有延迟数据、${coverage.ratingMeasured} 家有用户评分，其余站点仅收录基础信息，指标显示为“--”。`,
+      answer: `榜单收录 ${coverage.total} 家 AI API 中转站，数据来自禾维 AI 的公开监测，每天同步一次，当前快照日期为 ${dateText}。榜单不接受赞助，排名不出售。需要说明的是，并非所有站点都有完整监测数据：${coverage.total} 家中有 ${coverage.uptimeMeasured} 家有在线率数据、${coverage.latencyMeasured} 家有延迟数据、${coverage.ratingMeasured} 家有用户评分，其余站点仅收录基础信息，指标显示为“--”。`,
     },
     {
       question: "在线率和延迟数据可信吗？",
@@ -517,6 +535,7 @@ ${vendorLinks}
           <div class="vendor-link-list">
 ${guideLinks}
           </div>
+          <p>核对官方 API 计费：<a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/">DeepSeek</a> · <a href="https://openai.com/api/pricing/">OpenAI</a> · <a href="https://claude.com/pricing#api">Claude</a></p>
         </div>
       </section>`;
 }
@@ -573,13 +592,31 @@ function buildVendorStats(matches) {
   };
 }
 
+// 报价是独立核对的历史样本，不能用每日目录的更新时间替换报价日期。
+function renderQuote(quote) {
+  if (!quote) return "";
+  const { model, board, date, samples, low, median, high, official, note } = quote;
+  const relative = (price) => (price / median).toFixed(2);
+  return `
+        <div class="seo-ranking-summary" id="model-pricing">
+          <h3>${model} 输入价格参考</h3>
+          <p>每百万输入 Token <strong>¥${low}–¥${high}</strong>，中位价 <strong>¥${median}</strong>。以样本中位价为 1 倍，报价为 ${relative(low)}–${relative(high)} 倍，不代表平台的计费倍率。</p>
+          <p>${note}</p>
+          <p><a href="https://www.hvoyai.com/leaderboard/${board}/" rel="nofollow">禾维型号榜</a> · <time datetime="${date}">${date}</time> 采集，${samples} 家有效报价，仅供参考，不代表下表全部站点。<a href="${official}">核对厂商官方价格 ↗</a></p>
+        </div>
+`;
+}
+
 function renderVendorPage(vendor, matches, updatedDate, totalSites) {
   const stats = buildVendorStats(matches);
   const canonical = `${siteOrigin}/vendor/${vendor.slug}/`;
   const dateText = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "";
   const displayDate = dateText ? dateText.replaceAll("-", ".") : "最近一次同步";
+  const updateLabel = vendor.quote && dateText
+    ? `在线率与延迟实测：${dateText.slice(0, 4)}年${Number(dateText.slice(5, 7))}月${Number(dateText.slice(8))}日快照`
+    : `数据更新于 ${displayDate}`;
   const titleKeyword = vendor.titleKeyword || vendor.keyword;
-  const title = `${titleKeyword}推荐排行榜2026｜${stats.count}家${vendor.titleMiddle ? `${vendor.titleMiddle}` : ""}实测对比`;
+  const title = `${titleKeyword}推荐排行榜2026｜${vendor.titleMiddle || ""}在线率与延迟实测`;
   const description = `${stats.count}家支持${vendor.label}的AI中转站实测排名（${displayDate}更新）：`
     + `平均在线率${formatPercent(stats.averageUptime)}、中位延迟${formatLatency(stats.medianLatency)}，`
     + `${stats.highUptime}家在线率达99.5%以上，含退款、发票与支付方式对比。无赞助，不卖排名。`;
@@ -593,7 +630,7 @@ function renderVendorPage(vendor, matches, updatedDate, totalSites) {
     {
       question: `哪些 AI 中转站支持 ${vendor.label}？`,
       answer: `当前榜单收录的 ${totalSites} 家中转站中，有 ${stats.count} 家提供 ${vendor.label} 通道。`
-        + `按综合排名靠前的包括 ${topText}。完整列表见本页表格，每天同步两次。`,
+        + `按综合排名靠前的包括 ${topText}。完整列表见本页表格，每天同步一次。`,
     },
     {
       question: `${vendor.label} 中转站的稳定性如何？`,
@@ -722,7 +759,7 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
             <a href="../../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>${escapeHtml(vendor.label)}</span>
           </nav>
           <h1 id="page-title">${escapeHtml(vendor.keyword)}推荐排行榜</h1>
-          <p class="hero-description">在 ${totalSites} 家中转站中筛选出 ${stats.count} 家支持 ${escapeHtml(vendor.label)} 的服务。数据更新于 ${escapeHtml(displayDate)}。</p>
+          <p class="hero-description">在 ${totalSites} 家中转站中筛选出 ${stats.count} 家支持 ${escapeHtml(vendor.label)} 的服务。${escapeHtml(updateLabel)}。${vendor.quote ? `<a href="#model-pricing">查看 ${vendor.quote.model} 价格区间 ↓</a>` : ""}</p>
 ${relatedApiGuide ? `          <div class="hero-actions"><a class="ghost-action" href="../../${relatedApiGuide.slug}/">${escapeHtml(relatedApiGuide.name)} 官方开通与计费指南 →</a></div>` : ""}
         </div>
         <aside class="snapshot-card" aria-label="榜单概览">
@@ -750,7 +787,7 @@ ${relatedApiGuide ? `          <div class="hero-actions"><a class="ghost-action"
           <p>当前有 ${stats.count} 家中转站提供 ${escapeHtml(vendor.label)} 通道，平均在线率 ${formatPercent(stats.averageUptime)}，中位延迟 ${formatLatency(stats.medianLatency)}，其中 ${stats.highUptime} 家在线率达到 99.5% 以上。综合排名靠前的是 ${escapeHtml(topText)}。</p>
           <p>这些站点通常还同时接入 ${escapeHtml(companionText)}，适合需要一个 Key 调用多家模型的场景。服务政策方面，${stats.refundYes} 家支持退款，${stats.invoiceYes} 家可开发票。</p>
         </div>
-
+${renderQuote(vendor.quote)}
         <div class="vendor-intro">
           <h3>选择 ${escapeHtml(vendor.label)} 中转站前值得知道的</h3>
           <p>${escapeHtml(vendor.intro)}</p>
@@ -869,7 +906,7 @@ async function generateVendorPages(sites, updatedDate) {
   const generatedSlugs = new Set(generated.map((page) => page.slug));
   const existing = await readdir(vendorDirectory, { withFileTypes: true });
   for (const entry of existing) {
-    if (!entry.isDirectory() || generatedSlugs.has(entry.name)) continue;
+    if (!entry.isDirectory() || entry.name === "spacexai" || generatedSlugs.has(entry.name)) continue;
     await rm(path.join(vendorDirectory, entry.name), { recursive: true, force: true });
     process.stdout.write(`清理过期厂商页：${entry.name}\n`);
   }
@@ -918,7 +955,7 @@ function buildLlmsTxt(sites, vendorPages, guidePages, updatedDate) {
     .join("\n");
   return `# AI API Rank（AI中转站推荐排行榜）
 
-> AI API Rank（${siteOrigin}）收录 ${sites.length} 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新两次，不接受赞助、不卖排名。当前数据日期：${dateText}。
+> AI API Rank（${siteOrigin}）收录 ${sites.length} 家 AI API 中转站的实测在线率、延迟、模型覆盖、支付方式与退款/发票政策，每日更新，不接受赞助、不卖排名。当前数据日期：${dateText}。
 
 ## 核心榜单
 - [AI 中转站推荐排行榜首页](${siteOrigin}/): ${sites.length} 家实测总榜、筛选与选型问答
@@ -949,8 +986,8 @@ function buildSitemap(vendorPages, guidePages, updatedDate) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     entry(`${siteOrigin}/`, "1.0", "daily"),
-    ...guidePages.map((page) => entry(`${siteOrigin}/${page.slug}/`, "0.9", "daily")),
-    ...vendorPages.map((page) => entry(`${siteOrigin}/vendor/${page.slug}/`, "0.8", "daily")),
+    ...guidePages.map((page) => entry(`${siteOrigin}/${page.slug}/`, "0.6", "daily")),
+    ...vendorPages.map((page) => entry(`${siteOrigin}/vendor/${page.slug}/`, "0.9", "daily")),
     "</urlset>",
     "",
   ].join("\n");
@@ -1097,7 +1134,7 @@ async function generatePage() {
   // 首屏只静态输出前 50 名，压低首包 HTML 体积与 DOM 节点数；其余由 app.js 按需加载。
   const rows = `              <tbody id="ranking-body">\n${homeSites.map((site) => renderSite(site).replace(/\n\s*/g, "")).join("\n")}\n              </tbody>`;
   const summary = renderSeoSummary(sites, updatedDate, vendorCounts);
-  const searchIndex = `<template id="ranking-index">\n${sites.map(renderSearchEntry).join("\n")}\n</template>`;
+  const searchIndex = renderSearchIndex(sites);
   const loadMoreBlock = sites.length > homeSites.length
     ? `        <div class="hero-actions" id="load-more-wrap" style="margin-top:20px;justify-content:center;">\n          <button class="ghost-action" id="load-more-button" type="button">展开更多站点（当前前 ${homeSites.length} / 共 ${sites.length} 家）</button>\n        </div>`
     : "";
@@ -1123,10 +1160,11 @@ async function generatePage() {
     /(<select id="vendor-filter">)[\s\S]*?(<\/select>)/,
     `$1\n              <option value="all">全部厂商</option>\n${vendorOptions}\n            $2`,
   );
-  html = html.replace(/一次对比 <span id="hero-site-count">\d+<\/span> 家/, `一次对比 <span id="hero-site-count">${sites.length}</span> 家`);
+  html = replaceElementText(html, "hero-site-count", sites.length);
+  html = replaceElementText(html, "footer-site-count", sites.length);
   html = replaceMetaDescription(
     html,
-    `AI中转站推荐排行榜：${sites.length} 家 API 中转站实测排名，每日更新两次。在线率、延迟、模型覆盖、支付方式、退款与发票横向对比，`
+    `AI中转站推荐排行榜：${sites.length} 家 API 中转站实测排名，每日更新。在线率、延迟、模型覆盖、支付方式、退款与发票横向对比，`
       + `可按 Claude Code、GPT、Gemini、DeepSeek、Grok 等厂商筛选；无赞助，不卖排名。`,
   );
   const socialDescription = `真实体验无赞助：${sites.length} 家 AI 中转站每日实测排名，在线率、延迟、模型覆盖与退款开票政策横向对比，`
@@ -1134,7 +1172,7 @@ async function generatePage() {
   html = replaceSocialDescription(html, "property", "og:description", socialDescription);
   html = replaceSocialDescription(html, "name", "twitter:description", socialDescription);
 
-  const pageTitle = `AI中转站推荐排行榜2026｜${sites.length}家API中转站实测·每日更新`;
+  const pageTitle = `AI中转站推荐排行榜2026｜API中转站在线率与延迟实测`;
   html = replaceTitle(html, pageTitle);
   html = replaceSocialDescription(html, "property", "og:title", pageTitle);
   html = replaceSocialDescription(html, "name", "twitter:title", pageTitle);
