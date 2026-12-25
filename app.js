@@ -46,11 +46,49 @@ function safeUrl(value) {
   }
 }
 
-function getDomain(value) {
+// Aliases identify a provider, not verified support for a particular model or client.
+const searchAliases = new Map([
+  ["anthropic", ["Claude", "Claude Code", "Claude-Code", "克劳德", "Sonnet", "Opus", "Haiku"]],
+  ["openai", ["GPT", "ChatGPT", "Codex"]],
+  ["google", ["Gemini", "谷歌", "双子座"]],
+  ["deepseek", ["深度求索"]],
+  ["xai", ["Grok", "格罗克"]],
+  ["智谱", ["Zhipu", "GLM", "ChatGLM", "Z.ai"]],
+  ["月之暗面", ["Kimi", "Moonshot"]],
+  ["阿里云", ["通义千问", "Qwen", "Alibaba", "Aliyun"]],
+  ["bytedance", ["字节跳动", "豆包", "Doubao"]],
+  ["minimax", ["稀宇科技", "海螺"]],
+  ["小米", ["Xiaomi", "MiMo"]],
+  ["腾讯", ["腾讯混元", "Tencent", "Hunyuan"]],
+  ["meta", ["Llama"]],
+  ["科希尔", ["Cohere"]],
+  ["米斯特拉尔ai", ["Mistral"]],
+  ["阶跃星辰", ["StepFun"]],
+  ["亚马逊", ["Amazon", "AWS"]],
+  ["微信", ["微信支付", "WeChat Pay", "Weixin"]],
+  ["支付宝", ["Alipay"]],
+  ["信用卡", ["Credit Card"]],
+  ["对公转账", ["Bank Transfer"]],
+]);
+
+function normalizeSearch(value) {
+  return value.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+}
+
+function searchTerms(site) {
+  const labels = [...site.models, ...site.payments];
+  const aliases = labels.flatMap(label => searchAliases.get(normalizeSearch(label)) || []);
+  return [site.name, ...labels, ...aliases].map(normalizeSearch);
+}
+
+function searchHostname(query) {
+  if (!query.includes(".")) return "";
   try {
-    return new URL(value).hostname.replace(/^www\./, "");
+    const url = new URL(/^https?:\/\//.test(query) ? query : `https://${query}`);
+    if (url.username || url.password) return "";
+    return url.hostname.replace(/^www\./, "").replace(/\.$/, "");
   } catch {
-    return "链接未配置";
+    return "";
   }
 }
 
@@ -191,16 +229,14 @@ function matchesService(site) {
 }
 
 function visibleSites() {
-  const query = state.query.trim().toLocaleLowerCase("zh-CN");
+  const query = normalizeSearch(state.query);
+  const hostname = searchHostname(query);
 
   return state.sites
     .filter((site) => {
-      const matchesQuery = !query || [
-        site.name,
-        getDomain(site.url),
-        ...site.models,
-        ...site.payments,
-      ].join(" ").toLocaleLowerCase("zh-CN").includes(query);
+      const matchesQuery = !query || site.terms.some(term => term.includes(query))
+        || (hostname ? site.domain === hostname || site.domain?.endsWith(`.${hostname}`)
+          : site.domain?.includes(query));
 
       const matchesVendor = state.vendor === "all" || site.models.includes(state.vendor);
       return matchesQuery && matchesVendor && matchesService(site);
@@ -251,7 +287,7 @@ function ensureData() {
   try {
     const entries = JSON.parse(document.querySelector("#ranking-index").textContent);
     if (!Array.isArray(entries) || !entries.length) throw new Error("缺少搜索索引");
-    state.sites = entries;
+    state.sites = entries.map(site => ({ ...site, terms: searchTerms(site) }));
     return true;
   } catch (error) {
     console.error(error);

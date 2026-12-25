@@ -4,7 +4,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { API_GUIDES, renderApiGuidePage } from "./api-guides.mjs";
 import { rankSites } from "./ranking.mjs";
-import { downloadDirectory } from "./exports.mjs";
+import { downloadDirectory, downloadPublicDomains } from "./exports.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
@@ -268,9 +268,10 @@ function safeUrl(value) {
 }
 
 // 仅序列化公开展示字段；转义 <，避免站点名中的 </script> 提前结束数据块。
-function renderSearchIndex(sites) {
+function renderSearchIndex(sites, domains) {
   const rows = sites.map((site) => JSON.stringify({
     rank: site.rank, name: site.name, url: safeUrl(site.url), date: site.establishedDate,
+    domain: domains.get(site.url),
     models: site.models, modelCount: site.modelCount, uptime: site.uptime, latencyMs: site.latencyMs,
     userRating: site.userRating, ratingCount: site.ratingCount, payments: site.paymentMethods,
     supportsRefund: site.supportsRefund, supportsInvoice: site.supportsInvoice,
@@ -1134,7 +1135,10 @@ async function generatePage() {
   // 首屏只静态输出前 50 名，压低首包 HTML 体积与 DOM 节点数；其余由 app.js 按需加载。
   const rows = `              <tbody id="ranking-body">\n${homeSites.map((site) => renderSite(site).replace(/\n\s*/g, "")).join("\n")}\n              </tbody>`;
   const summary = renderSeoSummary(sites, updatedDate, vendorCounts);
-  const searchIndex = renderSearchIndex(sites);
+  const domains = shouldSync ? await downloadPublicDomains(sites) : new Map();
+  const coverageLabel = domains.size ? `域名覆盖 ${domains.size} 家` : "域名暂不可用";
+  html = replaceElementText(html, "search-label", `搜索 · 模型按厂商匹配 · ${coverageLabel}`);
+  const searchIndex = renderSearchIndex(sites, domains);
   const loadMoreBlock = sites.length > homeSites.length
     ? `        <div class="hero-actions" id="load-more-wrap" style="margin-top:20px;justify-content:center;">\n          <button class="ghost-action" id="load-more-button" type="button">展开更多站点（当前前 ${homeSites.length} / 共 ${sites.length} 家）</button>\n        </div>`
     : "";
