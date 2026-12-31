@@ -9,12 +9,12 @@ async function readBoundedText(response, limit) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-export async function downloadDirectory(key) {
+async function downloadExport(key, name) {
   key = key?.trim();
   if (!key) throw new Error("Missing EXPORT_DATA_API_KEY");
   let status;
   try {
-    const response = await fetch("https://www.hvoyai.com/api/exports/v1/relay-sites", {
+    const response = await fetch(`https://www.hvoyai.com/api/exports/v1/${name}`, {
       headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(60_000),
@@ -24,13 +24,17 @@ export async function downloadDirectory(key) {
     const text = await readBoundedText(response, 16_000_000);
     if (text.includes(key)) throw new Error();
     const data = JSON.parse(text);
-    if (!Number.isFinite(Date.parse(data.generatedAt)) || !/^\d{4}-\d{2}-\d{2}$/.test(data.updatedDate)) throw new Error();
+    if (!Number.isFinite(Date.parse(data.generatedAt))) throw new Error();
+    if (name === "relay-sites" && !/^\d{4}-\d{2}-\d{2}$/.test(data.updatedDate)) throw new Error();
     return data;
   } catch {
     // Request and JSON parser errors can include private data.
-    throw new Error(`Directory export failed${status ? ` (HTTP ${status})` : ""}`);
+    throw new Error(`${name === "relay-sites" ? "Directory" : "Details"} export failed${status ? ` (HTTP ${status})` : ""}`);
   }
 }
+
+export const downloadDirectory = (key) => downloadExport(key, "relay-sites");
+export const downloadSiteDetails = (key) => downloadExport(key, "relay-site-details");
 
 function publicHostname(value) {
   if (typeof value !== "string") return;

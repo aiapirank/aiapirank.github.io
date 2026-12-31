@@ -4,7 +4,8 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { API_GUIDES, renderApiGuidePage } from "./api-guides.mjs";
 import { rankSites } from "./ranking.mjs";
-import { downloadDirectory, downloadPublicDomains } from "./exports.mjs";
+import { downloadDirectory, downloadPublicDomains, downloadSiteDetails } from "./exports.mjs";
+import { renderGemini } from "./gemini.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
@@ -87,29 +88,7 @@ const VENDOR_PAGES = [
     slug: "gemini",
     label: "Google Gemini",
     keyword: "Gemini API 中转站",
-    quote: {
-      model: "Gemini 4 Neon", board: "gemini4neon", date: "2026-12-23", samples: 4,
-      low: 1.5, median: 2.98, high: 6.3, official: "https://ai.google.dev/gemini-api/docs/pricing",
-      note: "这组报价只有 4 个样本。用 Gemini 4 Neon 处理图片或长文档时，先核对输入类型和上下文长度对应的费率，再比较同一份文件的实际扣费。",
-    },
-    intro: "Gemini 的长上下文和多模态能力是主要卖点，但也让中转站之间的差异更明显：处理超长上下文和图片输入对中转层的转发实现要求更高，"
-      + "部分站点在长请求下会出现截断或超时。如果你的场景涉及长文档或图像输入，务必用接近真实负载的请求实测，"
-      + "而不是只用简短对话验证连通性。",
     tip: "Gemini 的多模态请求体积较大，测试时建议直接用实际会用到的图片尺寸和文档长度，短请求测不出问题。",
-    sections: [
-      {
-        heading: "Gemini API 怎么获取？官方接口和中转站怎么选",
-        paragraphs: [
-          "Gemini API 的官方获取方式是 Google AI Studio（面向个人与原型开发，可直接生成 API Key）和 Google Cloud Vertex AI"
-            + "（面向企业，带配额、权限和结算体系）。官方接口按 token 计费，通常需要可访问 Google 服务的网络环境和支持境外扣款的支付方式，"
-            + "这两点决定了国内开发者大量转向中转站。",
-          "如果你有稳定的网络与外币支付条件、并且数据敏感，优先用官方接口；如果只是想把 Gemini 接进现有工具、"
-            + "或者需要用一个 Key 同时调用 Gemini 和其他厂商模型，中转站更省事，代价是请求要经过第三方。"
-            + "另外要注意区分「支持 Gemini 模型」和「支持 Gemini 原生多模态协议」——部分站点只做了 OpenAI 兼容格式的文本转发，"
-            + "图片、长文档和工具调用能力会打折。",
-        ],
-      },
-    ],
     extraFaq: [
       {
         question: "Gemini API 官方怎么开通？为什么很多人用中转站？",
@@ -608,12 +587,12 @@ function renderQuote(quote) {
 `;
 }
 
-function renderVendorPage(vendor, matches, updatedDate, totalSites) {
+function renderVendorPage(vendor, matches, updatedDate, totalSites, geminiDetails) {
   const stats = buildVendorStats(matches);
   const canonical = `${siteOrigin}/vendor/${vendor.slug}/`;
   const dateText = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "";
   const displayDate = dateText ? dateText.replaceAll("-", ".") : "最近一次同步";
-  const updateLabel = vendor.quote && dateText
+  const updateLabel = (vendor.quote || vendor.slug === "gemini") && dateText
     ? `在线率与延迟实测：${dateText.slice(0, 4)}年${Number(dateText.slice(5, 7))}月${Number(dateText.slice(8))}日快照`
     : `数据更新于 ${displayDate}`;
   const titleKeyword = vendor.titleKeyword || vendor.keyword;
@@ -754,7 +733,9 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
     </header>
 
     <main>
-      <section class="hero shell vendor-hero" aria-labelledby="page-title">
+${vendor.slug === "gemini" ? renderGemini(matches, geminiDetails, updateLabel, {
+  escapeHtml, safeUrl, formatPercent, formatLatency, qualityClass,
+}) : `      <section class="hero shell vendor-hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <nav class="breadcrumb" aria-label="面包屑导航">
             <a href="../../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>${escapeHtml(vendor.label)}</span>
@@ -829,7 +810,7 @@ ${matches.map((site, index) => renderVendorRow(site, index + 1)).join("\n")}
             打开禾维 AI 中转站库 <span aria-hidden="true">→</span>
           </a>
         </div>
-      </section>
+      </section>`}
 
       <section class="guide-section shell" aria-labelledby="faq-title">
         <div class="section-heading">
@@ -877,7 +858,7 @@ ${faq.map((item) => `            <details class="faq-item">
 `;
 }
 
-async function generateVendorPages(sites, updatedDate) {
+async function generateVendorPages(sites, updatedDate, geminiDetails) {
   const generated = [];
   await mkdir(vendorDirectory, { recursive: true });
 
@@ -896,7 +877,7 @@ async function generateVendorPages(sites, updatedDate) {
     await mkdir(directory, { recursive: true });
     await writeAtomically(
       path.join(directory, "index.html"),
-      renderVendorPage(vendor, matches, updatedDate, sites.length),
+      renderVendorPage(vendor, matches, updatedDate, sites.length, geminiDetails),
     );
     generated.push({ slug: vendor.slug, count: matches.length });
   }
@@ -1183,7 +1164,13 @@ async function generatePage() {
 
   await writeAtomically(indexPath, html);
 
-  const vendorPages = await generateVendorPages(sites, updatedDate.slice(0, 10));
+  // Never combine different export batches or block the other vendors on optional prices.
+  const details = shouldSync
+    ? await downloadSiteDetails(process.env.EXPORT_DATA_API_KEY).catch(() => null)
+    : data.geminiDetails;
+  const geminiDetails = details?.schemaVersion === 1 && details.generatedAt === data.generatedAt ? details : null;
+  if (!geminiDetails) console.warn("缺少同批次的型号报价，Gemini 仅展示站点目录。");
+  const vendorPages = await generateVendorPages(sites, updatedDate.slice(0, 10), geminiDetails);
   const guidePages = await generateApiGuides(sites, updatedDate.slice(0, 10));
   await writeAtomically(sitemapPath, buildSitemap(vendorPages, guidePages, updatedDate.slice(0, 10)));
   await writeAtomically(llmsPath, buildLlmsTxt(sites, vendorPages, guidePages, updatedDate.slice(0, 10)));
