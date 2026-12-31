@@ -7,8 +7,6 @@
   --red-soft: #fceceb;
   --muted: #5c6578;
   --line-dark: #8e96a6;
-  width: min(1200px, 100% - 32px);
-  margin-inline: auto;
   font-size: 15px;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -487,7 +485,6 @@
 }
 
 @media (max-width: 900px) {
-  #gemini { width: calc(100% - 20px); }
   #gemini .gemini-hero { padding: 10px 0 8px; }
   #gemini .crumb { margin-bottom: 4px; }
   #gemini h1 { font-size: 21px; }

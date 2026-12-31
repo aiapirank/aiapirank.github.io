@@ -166,7 +166,7 @@ export function renderGemini(sites, details, updateLabel, helpers) {
     </tr>`;
   }
 
-  return `      <div id="gemini">
+  return `      <div id="gemini" class="shell">
 <style>${css}</style>
 <section class="gemini-hero" aria-labelledby="page-title">
   <nav class="crumb" aria-label="面包屑导航"><a href="../../">AI 中转站排行榜</a> / Google Gemini${date ? `<span class="snap"><span class="snap-label">报价快照 </span>${date}</span>` : ""}</nav>
