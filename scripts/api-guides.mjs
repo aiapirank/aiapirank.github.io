@@ -8,6 +8,9 @@ export const API_GUIDES = [
     vendorKey: "Google",
     vendorSlug: "gemini",
     name: "Gemini API",
+    board: "gemini4carbon",
+    model: "Gemini 4 Carbon",
+    comparison: "先比较同一型号的报价和延迟。要处理图片或 PDF，再用同一份样本测试，核对多模态输入的实际扣费。",
     title: "Gemini API 怎么开通与收费（2026）｜官方入口与国内接入指南",
     description:
       "2026 Gemini API 实操指南：拆解 Google AI Studio 与 Vertex AI 两大官方入口差异、Key 申请与 curl 验证、百万 token 分档计费规则，以及国内直连与中转站接入的取舍要点。",
@@ -65,13 +68,16 @@ export const API_GUIDES = [
     vendorKey: "DeepSeek",
     vendorSlug: "deepseek",
     name: "DeepSeek API",
-    title: "DeepSeek API 价格对比与国内接入｜官方直连还是中转站？",
+    board: "deepseekv41flash",
+    model: "DeepSeek V4.1 Flash",
+    comparison: "先看同一型号的在线率和延迟，再用相同的提示词对比官方和中转站账单。缓存命中和未命中的输入要分开算。",
+    title: "DeepSeek API 开放平台入口｜购买与充值指南、API Key 申请及价格对比",
     description:
-      "比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。",
-    h1: "DeepSeek API 价格对比与国内接入",
+      "DeepSeek API 在哪里购买、怎么充值？从官方开放平台 platform.deepseek.com 创建 API Key，完成首次调用，按缓存命中、输入和输出用量核对费用，再比较中转站的报价、在线率和延迟。",
+    h1: "DeepSeek API 开放平台购买与充值指南",
     lead:
-      "只用 DeepSeek，可以先试官方直连；需要多模型共用一个 Key 或备用线路，再比较中转站。选站时先看在线率和延迟，再用同一条请求核对两边的实际扣费。",
-    highlightRanking: true,
+      "购买 DeepSeek API 用量，先登录官方开放平台，给自己的账户充值，再创建 API Key。无需购买他人的密钥。需要备用线路或用一个 Key 调用多家模型时，再比较第三方中转站。",
+    officialUrl: "https://platform.deepseek.com/",
     endpoint: "https://api.deepseek.com/v1",
     authNote: "完全兼容 OpenAI 协议，请求头使用 Authorization: Bearer $DEEPSEEK_API_KEY。",
     cards: [
@@ -126,6 +132,9 @@ export const API_GUIDES = [
     vendorKey: "OpenAI",
     vendorSlug: "openai-gpt",
     name: "GPT API",
+    board: "gpt63astra",
+    model: "GPT-6.3 Astra",
+    comparison: "按同一型号比较价格和延迟。用于编程时，再用一条带工具调用的请求验证 Responses 接口，并核对缓存费用。",
     title: "GPT API（OpenAI）开通指南 2026｜价格、限流与国内接入方式",
     description:
       "2026 GPT API（OpenAI Platform）开通与使用说明：区分 ChatGPT 订阅与按量 API、项目级 Key 与速率分级（Tier）机制、Responses/Chat 接口示例，以及国内开发者的合规替代路径。",
@@ -186,6 +195,9 @@ export const API_GUIDES = [
     vendorKey: "xAI",
     vendorSlug: "xai-grok",
     name: "Grok API",
+    board: "grok47",
+    model: "Grok 4.7",
+    comparison: "比较同一型号的报价时，先看样本量和在线率。再用自己的请求测试流式输出，确认高峰期的等待时间能否接受。",
     title: "Grok API（xAI）怎么申请与计费（2026）｜接口兼容与国内使用",
     description:
       "2026 Grok API（xAI）申请与接入指南：整理 console.x.ai 开通流程、OpenAI 协议兼容端点、输入输出计费与生态差异，并说明支持 Grok 通道的国内中转站筛选要点。",
@@ -254,6 +266,13 @@ function escapeHtml(value) {
 
 export function renderApiGuidePage({ guide, vendorSiteCount, totalSites, updatedDate, siteOrigin, baiduScript }) {
   const canonical = `${siteOrigin}/${guide.slug}/`;
+  const boardLink = (placement, label) => {
+    const url = new URL(`/leaderboard/${guide.board}/`, "https://www.hvoyai.com");
+    url.search = new URLSearchParams({
+      utm_source: "aiapirank", utm_medium: "referral", utm_campaign: guide.slug, utm_content: placement,
+    });
+    return `<a class="${placement === "hero" ? "ghost-action" : "primary-action"}" href="${escapeHtml(url)}" target="_blank" rel="nofollow noopener">${escapeHtml(label)} <span aria-hidden="true">↗</span></a>`;
+  };
   const dateText = /^\d{4}-\d{2}-\d{2}$/.test(updatedDate) ? updatedDate : "";
   const displayDate = dateText ? dateText.replaceAll("-", ".") : "最近一次同步";
   const otherGuides = API_GUIDES
@@ -352,9 +371,8 @@ ${jsonLd.split("\n").map((line) => `      ${line}`).join("\n")}
           <h1 id="page-title">${escapeHtml(guide.h1)}</h1>
           <p class="hero-description">${escapeHtml(guide.lead)}</p>
           <div class="hero-actions">
-${guide.highlightRanking ? `            <a class="primary-action" href="../vendor/${guide.vendorSlug}/">对比 ${vendorSiteCount} 家中转站在线率与延迟 →</a>
-            <a class="ghost-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>` : `            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
-            <a class="ghost-action" href="../vendor/${guide.vendorSlug}/">看 ${vendorSiteCount} 家中转站实测榜 →</a>`}
+${guide.officialUrl ? `            <a class="primary-action" href="${escapeHtml(guide.officialUrl)}" target="_blank" rel="noopener">前往 DeepSeek 官方开放平台 <span aria-hidden="true">↗</span></a>` : `            <a class="primary-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>`}
+            ${boardLink("hero", "禾维 AI · 中转站实测比价")}
           </div>
         </div>
         <aside class="snapshot-card" aria-label="接入概览">
@@ -406,12 +424,11 @@ ${guide.steps.map((step, index) => `          <p><strong>0${index + 1}.</strong>
 
         <div class="funnel-cta">
           <div class="funnel-cta__copy">
-            <h3>需要支持国内支付或一站式调用多家模型？</h3>
-            <p>本站收录了 ${vendorSiteCount} 家支持 ${escapeHtml(guide.name)} 的中转站，可查看各站的在线率和响应延迟。</p>
+            <h3>${escapeHtml(guide.model)} 中转站实测与比价</h3>
+            <p>${escapeHtml(guide.comparison)}</p>
+            <p>禾维 AI 提供第三方中转站报价，不是官方充值入口。也可查看<a href="../vendor/${guide.vendorSlug}/">本站 ${vendorSiteCount} 家支持 ${escapeHtml(guide.name)} 的中转站</a>。</p>
           </div>
-          <a class="primary-action" href="../vendor/${guide.vendorSlug}/">
-            查看 ${escapeHtml(guide.name)} 中转站实测榜 <span aria-hidden="true">→</span>
-          </a>
+          ${boardLink("quickstart", "到禾维 AI 看报价、在线率和延迟")}
         </div>
       </section>
 

@@ -20,7 +20,7 @@
 
 ## 官方 API 开通与计费指南
 - [Gemini API 开通与计费指南](https://aiapirank.github.io/gemini-api/): 调用 Google Gemini 模型前，先选对官方入口：个人与原型验证走 Google AI Studio，企业级配额、权限与合规结算走 Vertex AI。
-- [DeepSeek API 开通与计费指南](https://aiapirank.github.io/deepseek-api/): 只用 DeepSeek，可以先试官方直连；需要多模型共用一个 Key 或备用线路，再比较中转站。选站时先看在线率和延迟，再用同一条请求核对两边的实际扣费。
+- [DeepSeek API 开通与计费指南](https://aiapirank.github.io/deepseek-api/): 购买 DeepSeek API 用量，先登录官方开放平台，给自己的账户充值，再创建 API Key。无需购买他人的密钥。需要备用线路或用一个 Key 调用多家模型时，再比较第三方中转站。
 - [GPT API 开通与计费指南](https://aiapirank.github.io/gpt-api/): OpenAI 的 GPT API 是按 token 计费的开发者接口，和 ChatGPT Plus/Pro 网页订阅完全独立。搞清楚组织分级、接口格式与风控边界，可以少踩九成接入坑。
 - [Grok API 开通与计费指南](https://aiapirank.github.io/grok-api/): xAI 提供的 Grok API 在接口层面高度兼容 OpenAI 协议，接入改造成本极低；真正的门槛在于境外支付条件，以及第三方渠道覆盖面比 OpenAI / Anthropic 窄得多。
 

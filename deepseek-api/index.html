@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="content-language" content="zh-CN" />
-    <title>DeepSeek API 价格对比与国内接入｜官方直连还是中转站？</title>
-    <meta name="description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
+    <title>DeepSeek API 开放平台入口｜购买与充值指南、API Key 申请及价格对比</title>
+    <meta name="description" content="DeepSeek API 在哪里购买、怎么充值？从官方开放平台 platform.deepseek.com 创建 API Key，完成首次调用，按缓存命中、输入和输出用量核对费用，再比较中转站的报价、在线率和延迟。" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b1020" />
     <meta property="og:type" content="article" />
-    <meta property="og:title" content="DeepSeek API 价格对比与国内接入｜官方直连还是中转站？" />
-    <meta property="og:description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
+    <meta property="og:title" content="DeepSeek API 开放平台入口｜购买与充值指南、API Key 申请及价格对比" />
+    <meta property="og:description" content="DeepSeek API 在哪里购买、怎么充值？从官方开放平台 platform.deepseek.com 创建 API Key，完成首次调用，按缓存命中、输入和输出用量核对费用，再比较中转站的报价、在线率和延迟。" />
     <meta property="og:url" content="https://aiapirank.github.io/deepseek-api/" />
     <meta property="og:site_name" content="AI API Rank" />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:image" content="https://aiapirank.github.io/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DeepSeek API 价格对比与国内接入｜官方直连还是中转站？" />
-    <meta name="twitter:description" content="比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。" />
+    <meta name="twitter:title" content="DeepSeek API 开放平台入口｜购买与充值指南、API Key 申请及价格对比" />
+    <meta name="twitter:description" content="DeepSeek API 在哪里购买、怎么充值？从官方开放平台 platform.deepseek.com 创建 API Key，完成首次调用，按缓存命中、输入和输出用量核对费用，再比较中转站的报价、在线率和延迟。" />
     <meta name="twitter:image" content="https://aiapirank.github.io/og-image.png" />
     <link rel="canonical" href="https://aiapirank.github.io/deepseek-api/" />
     <link rel="alternate" hreflang="zh-CN" href="https://aiapirank.github.io/deepseek-api/" />
@@ -31,8 +31,8 @@
           {
             "@type": "Article",
             "@id": "https://aiapirank.github.io/deepseek-api/#article",
-            "headline": "DeepSeek API 价格对比与国内接入｜官方直连还是中转站？",
-            "description": "比较 DeepSeek API 官方直连和中转站的实际成本：输入、输出、缓存命中与分组倍率怎么核算？附国内接入步骤、调用示例和中转站在线率、延迟实测榜。",
+            "headline": "DeepSeek API 开放平台入口｜购买与充值指南、API Key 申请及价格对比",
+            "description": "DeepSeek API 在哪里购买、怎么充值？从官方开放平台 platform.deepseek.com 创建 API Key，完成首次调用，按缓存命中、输入和输出用量核对费用，再比较中转站的报价、在线率和延迟。",
             "inLanguage": "zh-CN",
             "dateModified": "2026-12-16",
             "mainEntityOfPage": "https://aiapirank.github.io/deepseek-api/",
@@ -131,11 +131,11 @@ var _hmt = _hmt || [];
           <nav class="breadcrumb" aria-label="面包屑导航">
             <a href="../">AI 中转站排行榜</a> <span aria-hidden="true">/</span> <span>DeepSeek API 指南</span>
           </nav>
-          <h1 id="page-title">DeepSeek API 价格对比与国内接入</h1>
-          <p class="hero-description">只用 DeepSeek，可以先试官方直连；需要多模型共用一个 Key 或备用线路，再比较中转站。选站时先看在线率和延迟，再用同一条请求核对两边的实际扣费。</p>
+          <h1 id="page-title">DeepSeek API 开放平台购买与充值指南</h1>
+          <p class="hero-description">购买 DeepSeek API 用量，先登录官方开放平台，给自己的账户充值，再创建 API Key。无需购买他人的密钥。需要备用线路或用一个 Key 调用多家模型时，再比较第三方中转站。</p>
           <div class="hero-actions">
-            <a class="primary-action" href="../vendor/deepseek/">对比 88 家中转站在线率与延迟 →</a>
-            <a class="ghost-action" href="#quickstart">查看接入步骤 <span aria-hidden="true">↓</span></a>
+            <a class="primary-action" href="https://platform.deepseek.com/" target="_blank" rel="noopener">前往 DeepSeek 官方开放平台 <span aria-hidden="true">↗</span></a>
+            <a class="ghost-action" href="https://www.hvoyai.com/leaderboard/deepseekv41flash/?utm_source=aiapirank&amp;utm_medium=referral&amp;utm_campaign=deepseek-api&amp;utm_content=hero" target="_blank" rel="nofollow noopener">禾维 AI · 中转站实测比价 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <aside class="snapshot-card" aria-label="接入概览">
@@ -205,12 +205,11 @@ var _hmt = _hmt || [];
 
         <div class="funnel-cta">
           <div class="funnel-cta__copy">
-            <h3>需要支持国内支付或一站式调用多家模型？</h3>
-            <p>本站收录了 88 家支持 DeepSeek API 的中转站，可查看各站的在线率和响应延迟。</p>
+            <h3>DeepSeek V4.1 Flash 中转站实测与比价</h3>
+            <p>先看同一型号的在线率和延迟，再用相同的提示词对比官方和中转站账单。缓存命中和未命中的输入要分开算。</p>
+            <p>禾维 AI 提供第三方中转站报价，不是官方充值入口。也可查看<a href="../vendor/deepseek/">本站 88 家支持 DeepSeek API 的中转站</a>。</p>
           </div>
-          <a class="primary-action" href="../vendor/deepseek/">
-            查看 DeepSeek API 中转站实测榜 <span aria-hidden="true">→</span>
-          </a>
+          <a class="primary-action" href="https://www.hvoyai.com/leaderboard/deepseekv41flash/?utm_source=aiapirank&amp;utm_medium=referral&amp;utm_campaign=deepseek-api&amp;utm_content=quickstart" target="_blank" rel="nofollow noopener">到禾维 AI 看报价、在线率和延迟 <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 

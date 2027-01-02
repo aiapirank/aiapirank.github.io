@@ -29,6 +29,7 @@ const BAIDU_TONGJI_SCRIPT = [
   "})();",
   "</script>",
 ].join("\n");
+const homeYear = "2027";
 const shouldSync = process.argv.includes("--sync");
 
 // Slug and display copy for each model vendor that gets its own landing page.
@@ -362,7 +363,7 @@ function renderSeoSummary(sites, updatedDate, vendorCounts = new Map()) {
   const rest = sites.slice(3, 15).map((site) => escapeHtml(site.name)).join("、");
   const monthText = /^\d{4}-\d{2}/.test(updatedDate || "")
     ? `${updatedDate.slice(0, 4)} 年 ${Number(updatedDate.slice(5, 7))} 月`
-    : "2026 年";
+    : "近期";
   const details = topThree.map((site) => {
     const url = escapeHtml(safeUrl(site.url));
     return `<a href="${url}" rel="nofollow noopener" referrerpolicy="strict-origin-when-cross-origin">${escapeHtml(site.name)}</a> 排名第 ${site.rank}，在线率 ${formatPercent(site.uptime)}、平均延迟 ${formatLatency(site.latencyMs)}，覆盖 ${site.modelCount} 个模型`;
@@ -983,9 +984,9 @@ function buildStructuredData(data, sites, homeSites, faq) {
         "@type": "WebSite",
         "@id": "https://aiapirank.github.io/#website",
         url: "https://aiapirank.github.io/",
-        name: "AI中转站推荐排行榜2026",
+        name: `AI中转站推荐排行榜${homeYear}`,
         alternateName: "AI API Rank",
-        description: "2026 AI 中转站真实体验与无赞助排行榜，对比 Claude Code、GPT、Grok、Gemini、GLM、Kimi 等模型中转站。",
+        description: `${homeYear} AI 中转站真实体验与无赞助排行榜，对比 Claude Code、GPT、Grok、Gemini、GLM、Kimi 等模型中转站。`,
         inLanguage: "zh-CN",
         publisher: { "@id": "https://aiapirank.github.io/#organization" },
       },
@@ -1007,7 +1008,7 @@ function buildStructuredData(data, sites, homeSites, faq) {
         "@type": "CollectionPage",
         "@id": "https://aiapirank.github.io/#webpage",
         url: "https://aiapirank.github.io/",
-        name: "AI中转站推荐排行榜2026",
+        name: `AI中转站推荐排行榜${homeYear}`,
         isPartOf: { "@id": "https://aiapirank.github.io/#website" },
         dateModified: data.updatedDate || data.generatedAt,
         description: `基于真实体验和公开监测数据，对 ${sites.length} 家 AI API 中转站的在线率、延迟、模型数量、用户评分、支付方式、退款和发票服务进行对比。`,
@@ -1017,7 +1018,7 @@ function buildStructuredData(data, sites, homeSites, faq) {
       {
         "@type": "ItemList",
         "@id": "https://aiapirank.github.io/#ranking-list",
-        name: "2026 AI API 中转站排行榜前 50 名",
+        name: `${homeYear} AI API 中转站排行榜前 50 名`,
         numberOfItems: homeSites.length,
         itemListOrder: "https://schema.org/ItemListOrderAscending",
         itemListElement: homeSites.map((site) => ({
@@ -1157,8 +1158,13 @@ async function generatePage() {
   html = replaceSocialDescription(html, "property", "og:description", socialDescription);
   html = replaceSocialDescription(html, "name", "twitter:description", socialDescription);
 
-  const pageTitle = `AI中转站推荐排行榜2026｜API中转站在线率与延迟实测`;
+  const pageTitle = `AI中转站推荐排行榜${homeYear}｜API中转站在线率与延迟实测`;
   html = replaceTitle(html, pageTitle);
+  const heading = `AI 中转站推荐排行榜 ${homeYear}`;
+  html = replaceElementText(html, "page-title", heading);
+  html = replaceElementText(html, "ranking-title", `${homeYear} AI API 中转站排行榜`);
+  html = html.replaceAll(/<small>RANK \/ \d{4}<\/small>/g, `<small>RANK / ${homeYear}</small>`);
+  html = replaceSocialDescription(html, "property", "og:image:alt", heading);
   html = replaceSocialDescription(html, "property", "og:title", pageTitle);
   html = replaceSocialDescription(html, "name", "twitter:title", pageTitle);
 
